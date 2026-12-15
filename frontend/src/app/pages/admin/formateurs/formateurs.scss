@@ -1,0 +1,13 @@
+/* Styles propres à la liste des formateurs. Le reste vient de styles/_gestion.scss. */
+:host { display: block; }
+
+.tableau { --colonnes: minmax(0, 2.4fr) minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, .9fr) auto; }
+
+.outils .filtre.large { flex-basis: 240px; }
+
+.specialite { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.etiquette-formation { font-weight: 500; color: var(--texte-doux); }
+
+/* Pastille d'information (non cliquable) */
+.pastille.info { cursor: default; --accent: var(--violet-200); }
+.pastille.info:hover { transform: none; border-color: var(--bordure); }

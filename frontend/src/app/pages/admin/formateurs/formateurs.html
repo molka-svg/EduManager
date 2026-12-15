@@ -1,0 +1,208 @@
+<section class="gestion apparition">
+  <header class="entete">
+    <div>
+      <p class="surtitre">Administration</p>
+      <h1>Formateurs</h1>
+      <p class="sous-titre">L'équipe pédagogique de l'école : leurs spécialités, et les formations dont chacun est responsable.</p>
+    </div>
+    <button type="button" class="btn btn-primaire" (click)="ouvrirAjout()">
+      <lucide-icon [img]="icones.Plus" [size]="18" /> Nouveau formateur
+    </button>
+  </header>
+
+  @let s = stats();
+  @let f = filtres();
+  <div class="resume" role="group" aria-label="Filtres rapides">
+    <button type="button" class="pastille peche" [class.active]="!f.statut && !f.specialite" (click)="filtrer({ statut: '', specialite: '' })">
+      <span class="valeur">{{ s?.total ?? '–' }}</span><span class="libelle">Tous les formateurs</span>
+    </button>
+    <button type="button" class="pastille miel" [class.active]="f.statut === 'ACTIF'" (click)="filtrer({ statut: 'ACTIF' })">
+      <span class="valeur">{{ s?.actifs ?? '–' }}</span><span class="libelle">Actifs</span>
+    </button>
+    <button type="button" class="pastille gris" [class.active]="f.statut === 'INACTIF'" (click)="filtrer({ statut: 'INACTIF' })">
+      <span class="valeur">{{ s?.inactifs ?? '–' }}</span><span class="libelle">Inactifs</span>
+    </button>
+    <div class="pastille info" aria-live="polite">
+      <span class="valeur">{{ s?.specialites?.length ?? '–' }}</span>
+      <span class="libelle">Spécialités · {{ s?.sansFormation ?? 0 }} sans formation</span>
+    </div>
+  </div>
+
+  <div class="carte liste">
+    <div class="outils">
+      <label class="recherche saisie">
+        <span class="sr-only">Rechercher un formateur</span>
+        <lucide-icon class="icone-gauche" [img]="icones.Search" [size]="18" />
+        <input type="search" placeholder="Nom, e-mail ou spécialité…" [value]="f.recherche"
+               (input)="rechercher($any($event.target).value)" />
+      </label>
+      <label class="saisie filtre large">
+        <span class="sr-only">Filtrer par spécialité</span>
+        <select [value]="f.specialite" (change)="filtrerSpecialite($any($event.target).value)">
+          <option value="">Toutes les spécialités</option>
+          @for (sp of s?.specialites ?? []; track sp) { <option [value]="sp">{{ sp }}</option> }
+        </select>
+      </label>
+      <label class="saisie filtre">
+        <span class="sr-only">Filtrer par statut</span>
+        <select [value]="f.statut" (change)="filtrerStatut($any($event.target).value)">
+          <option value="">Tous les statuts</option>
+          <option value="ACTIF">Actifs</option>
+          <option value="INACTIF">Inactifs</option>
+        </select>
+      </label>
+      @if (filtresActifs()) {
+        <button type="button" class="btn btn-fantome" (click)="reinitialiserFiltres()">Effacer les filtres</button>
+      }
+    </div>
+
+    @if (erreurChargement(); as erreur) {
+      <div class="etat">
+        <lucide-icon [img]="icones.CircleAlert" [size]="32" />
+        <p>{{ erreur }}</p>
+        <button type="button" class="btn btn-secondaire" (click)="charger()">
+          <lucide-icon [img]="icones.RefreshCw" [size]="16" /> Réessayer
+        </button>
+      </div>
+    } @else if (page(); as p) {
+      @if (p.contenu.length === 0) {
+        <div class="etat">
+          <lucide-icon [img]="filtresActifs() ? icones.Search : icones.Presentation" [size]="32" />
+          @if (filtresActifs()) {
+            <p>Aucun formateur ne correspond à votre recherche.</p>
+            <button type="button" class="btn btn-secondaire" (click)="reinitialiserFiltres()">Effacer les filtres</button>
+          } @else {
+            <p>Aucun formateur pour le moment.</p>
+            <button type="button" class="btn btn-primaire" (click)="ouvrirAjout()">
+              <lucide-icon [img]="icones.Plus" [size]="16" /> Ajouter le premier
+            </button>
+          }
+        </div>
+      } @else {
+        <div class="tableau" [class.attenue]="chargement()" [attr.aria-busy]="chargement()">
+          <div class="ligne entetes" aria-hidden="true">
+            <span>Formateur</span><span>Spécialité</span><span>Formations</span><span>Statut</span><span class="a-droite">Actions</span>
+          </div>
+          <ul role="list">
+            @for (fo of p.contenu; track fo.id) {
+              <li class="ligne" [class.desactive]="fo.statut === 'INACTIF'">
+                <a class="personne attenuable" [routerLink]="['/admin/formateurs', fo.id]">
+                  <span class="avatar" data-role="FORMATEUR" aria-hidden="true">{{ initiales(fo.prenom, fo.nom) }}</span>
+                  <span class="identite">
+                    <strong>{{ fo.prenom }} {{ fo.nom }}</strong>
+                    <span class="secondaire">{{ fo.email }}</span>
+                  </span>
+                </a>
+                <div class="colonne attenuable">
+                  <span class="badge peche specialite" [title]="fo.specialite">{{ fo.specialite }}</span>
+                </div>
+                <div>
+                  <span class="compteur" [class.zero]="fo.nbFormations === 0">
+                    {{ fo.nbFormations }} <span class="etiquette-formation">{{ fo.nbFormations > 1 ? 'formations' : 'formation' }}</span>
+                  </span>
+                </div>
+                <div>
+                  <span class="statut" [class.inactif]="fo.statut === 'INACTIF'">
+                    <span class="point" aria-hidden="true"></span>{{ fo.statut === 'ACTIF' ? 'Actif' : 'Inactif' }}
+                  </span>
+                </div>
+                <div class="actions">
+                  <a class="action" [routerLink]="['/admin/formateurs', fo.id]" [attr.aria-label]="'Fiche de ' + fo.prenom + ' ' + fo.nom" title="Voir la fiche">
+                    <lucide-icon [img]="icones.Eye" [size]="17" />
+                  </a>
+                  <button type="button" class="action" (click)="ouvrirModification(fo)" [attr.aria-label]="'Modifier ' + fo.prenom + ' ' + fo.nom" title="Modifier">
+                    <lucide-icon [img]="icones.Pencil" [size]="17" />
+                  </button>
+                  <button type="button" class="action danger" (click)="ouvrirSuppression(fo)" [attr.aria-label]="'Supprimer ' + fo.prenom + ' ' + fo.nom"
+                          [title]="fo.nbFormations > 0 ? 'Réaffectez d\'abord ses formations' : 'Supprimer'">
+                    <lucide-icon [img]="icones.Trash2" [size]="17" />
+                  </button>
+                </div>
+              </li>
+            }
+          </ul>
+        </div>
+
+        <footer class="pagination">
+          <label class="taille">
+            Lignes par page
+            <select [value]="'' + f.taille" (change)="changerTaille($any($event.target).value)">
+              <option value="10">10</option>
+              <option value="20">20</option>
+              <option value="50">50</option>
+            </select>
+          </label>
+          <span class="plage" aria-live="polite">{{ plage() }}</span>
+          <div class="fleches">
+            <button type="button" class="action" [disabled]="p.page === 0 || chargement()" (click)="allerPage(p.page - 1)" aria-label="Page précédente">
+              <lucide-icon [img]="icones.ChevronLeft" [size]="18" />
+            </button>
+            <button type="button" class="action" [disabled]="p.page + 1 >= p.totalPages || chargement()" (click)="allerPage(p.page + 1)" aria-label="Page suivante">
+              <lucide-icon [img]="icones.ChevronRight" [size]="18" />
+            </button>
+          </div>
+        </footer>
+      }
+    } @else {
+      <div class="squelette" aria-busy="true" aria-label="Chargement des formateurs">
+        @for (i of [1, 2, 3, 4]; track i) { <div class="barre"></div> }
+      </div>
+    }
+  </div>
+</section>
+
+<!-- Ajout / modification -->
+<app-modale [ouverte]="!!fenFormulaire()" [large]="true" (fermer)="fermer()"
+            [titre]="fenFormulaire()?.formateur ? 'Modifier le formateur' : 'Nouveau formateur'">
+  @if (fenFormulaire(); as fen) {
+    <app-formulaire-formateur [formateur]="fen.formateur" [specialites]="stats()?.specialites ?? []"
+                              (enregistre)="apresEnregistrement($event)" (annule)="fermer()" />
+  }
+</app-modale>
+
+<!-- Suppression (BF-23 : contrôle des formations) -->
+<app-modale [ouverte]="!!fenSuppression()" [titre]="(fenSuppression()?.formateur?.nbFormations ?? 0) > 0 ? 'Suppression impossible' : 'Supprimer ce formateur ?'"
+            (fermer)="fermer()">
+  @if (fenSuppression(); as fen) {
+    @if (fen.formateur.nbFormations > 0) {
+      <div class="confirmation">
+        <span class="icone-danger" aria-hidden="true"><lucide-icon [img]="icones.CircleAlert" [size]="24" /></span>
+        <p class="texte-fenetre">
+          <strong>{{ fen.formateur.prenom }} {{ fen.formateur.nom }}</strong> est responsable de
+          <strong>{{ fen.formateur.nbFormations }} formation{{ fen.formateur.nbFormations > 1 ? 's' : '' }}</strong>.
+          Réaffectez-les à un autre formateur avant de le supprimer, ou passez son statut à « Inactif ».
+        </p>
+      </div>
+      <div class="boutons">
+        <button type="button" class="btn btn-fantome" (click)="fermer()">Fermer</button>
+        <a class="btn btn-secondaire" [routerLink]="['/admin/formateurs', fen.formateur.id]" (click)="fermer()">Voir ses formations</a>
+      </div>
+    } @else {
+      <div class="confirmation">
+        <span class="icone-danger" aria-hidden="true"><lucide-icon [img]="icones.Trash2" [size]="24" /></span>
+        <p class="texte-fenetre">
+          <strong>{{ fen.formateur.prenom }} {{ fen.formateur.nom }}</strong> et son compte de connexion seront supprimés
+          définitivement. Cette action est irréversible.
+        </p>
+      </div>
+      @if (erreurSuppression(); as erreur) {
+        <div class="alerte alerte-erreur" role="alert"><lucide-icon [img]="icones.CircleAlert" [size]="18" /> {{ erreur }}</div>
+      }
+      <div class="boutons">
+        <button type="button" class="btn btn-fantome" (click)="fermer()" [disabled]="suppressionEnCours()">Annuler</button>
+        <button type="button" class="btn btn-danger" (click)="confirmerSuppression()" [disabled]="suppressionEnCours()">
+          @if (suppressionEnCours()) { <lucide-icon class="tourne" [img]="icones.LoaderCircle" [size]="18" /> }
+          Supprimer définitivement
+        </button>
+      </div>
+    }
+  }
+</app-modale>
+
+<!-- Identifiants du nouveau formateur -->
+<app-modale [ouverte]="!!fenIdentifiants()" titre="Formateur ajouté" (fermer)="fermer()">
+  @if (fenIdentifiants(); as fen) {
+    <app-identifiants [email]="fen.email" [motDePasse]="fen.motDePasse" message="Sa fiche et son compte ont été créés."
+                      (termine)="fermer()" />
+  }
+</app-modale>
