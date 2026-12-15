@@ -1,0 +1,31 @@
+/* Détail d'une formation. Le reste vient de styles/_gestion.scss et de ../_etudiant.scss. */
+@use '../etudiant';
+
+:host { display: block; }
+
+.retour { display: inline-flex; align-items: center; gap: .4rem; margin-bottom: 1rem; font-weight: 600; }
+
+.colonnes { display: grid; grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr); gap: 1.25rem; align-items: start; }
+.carte h2 { font-size: 1.1rem; margin-top: 0; }
+.carte h2 + * { margin-bottom: 1.5rem; }
+
+.infos { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.infos li { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.infos lucide-icon { color: var(--violet-500); }
+.detail-info { color: var(--texte-pale); }
+
+.etapes { margin: 0 0 .5rem; padding-left: 1.2rem; display: grid; gap: .4rem; }
+.etapes li { padding: .2rem 0; }
+.etapes li span:first-child { font-weight: 600; }
+.coef { margin-left: .6rem; font-size: .82rem; color: var(--texte-doux); }
+
+.inscription { display: grid; gap: .75rem; position: sticky; top: 1rem; }
+.inscription .prix { margin: 0; font: 600 1.8rem var(--police-titre); color: var(--violet-900); }
+.inscription .etat-badge { justify-content: center; margin: 0; padding: .5rem; white-space: normal; text-align: center; }
+.inscription .aide-champ { margin: 0; }
+.btn.ferme { background: var(--bordure); color: var(--texte-doux); }
+
+@media (max-width: 760px) {
+  .colonnes { grid-template-columns: 1fr; }
+  .inscription { position: static; }
+}

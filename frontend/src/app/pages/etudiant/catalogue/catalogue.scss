@@ -1,0 +1,71 @@
+/* Catalogue en cartes. Le reste vient de styles/_gestion.scss et de ../_etudiant.scss. */
+@use '../etudiant';
+
+:host { display: block; }
+
+/* Barre de filtres : recherche sur toute la largeur, puis les listes en colonnes égales */
+.gestion .outils {
+  display: grid; gap: .75rem;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+.gestion .outils .recherche, .gestion .outils .options { grid-column: 1 / -1; }
+.gestion .outils .filtre { min-width: 0; }
+.gestion .outils select { width: 100%; text-overflow: ellipsis; }
+.options { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+
+.case {
+  display: inline-flex; align-items: center; gap: .5rem; min-height: 44px;
+  font-weight: 600; font-size: .9rem; color: var(--texte-doux); cursor: pointer;
+}
+.case input { width: 18px; height: 18px; accent-color: var(--violet-600); }
+
+.grille {
+  list-style: none; margin: 0; padding: 1.25rem;
+  display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  transition: opacity var(--transition);
+}
+.grille.attenue { opacity: .55; pointer-events: none; }
+
+.formation {
+  display: flex; flex-direction: column; gap: .6rem;
+  padding: 1.1rem; border: 1px solid var(--bordure); border-radius: var(--rayon-l);
+  background: var(--surface); box-shadow: var(--ombre-s);
+  transition: box-shadow var(--transition), border-color var(--transition);
+}
+.formation:hover { box-shadow: var(--ombre-m); border-color: var(--violet-200); }
+.haut { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.prix { font: 700 1.05rem var(--police-titre); color: var(--violet-900); white-space: nowrap; }
+.formation h2 { margin: 0; font-size: 1.05rem; }
+.formation h2 a { color: var(--violet-950); }
+.detail-formation { margin: 0; font-size: .82rem; color: var(--texte-doux); }
+.remplissage { display: grid; gap: .35rem; margin-top: auto; }
+
+.btn.ferme { background: var(--bordure); color: var(--texte-doux); }
+.btn.inscrit { color: var(--succes-600); border-color: var(--succes-600); background: var(--surface); }
+
+/* Couleur de l'étiquette selon la catégorie (comme sur la maquette) */
+.badge.teinte-1 { background: var(--violet-100); color: var(--violet-800); }
+.badge.teinte-2 { background: var(--info-100); color: #1e3a8a; }
+.badge.teinte-3 { background: var(--succes-100); color: var(--succes-600); }
+.badge.teinte-4 { background: #fff3d6; color: #8a4b00; }
+.badge.teinte-5 { background: #ffe4dc; color: #a2361a; }
+
+/* Pagination numérotée : < 1 2 3 > */
+.pages-numerotees { justify-content: space-between; }
+.numeros { display: flex; gap: .35rem; }
+.numero {
+  min-width: 38px; height: 38px; padding: 0 .6rem;
+  display: inline-grid; place-items: center;
+  border: 1px solid var(--bordure); border-radius: 10px; background: var(--surface);
+  font: 600 .9rem var(--police-texte); color: var(--texte); cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+}
+.numero:hover:not(:disabled) { border-color: var(--violet-300); background: var(--violet-50); }
+.numero.actif { background: var(--violet-600); border-color: var(--violet-600); color: #fff; }
+.numero:disabled:not(.actif) { opacity: .45; cursor: default; }
+.numero:focus-visible { outline: 3px solid var(--violet-300); outline-offset: 2px; }
+
+@media (max-width: 760px) {
+  .grille { padding: 1rem; }
+  .pages-numerotees { flex-direction: column; gap: .75rem; }
+}

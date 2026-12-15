@@ -1,0 +1,99 @@
+<section class="gestion apparition">
+  <a class="retour" routerLink="/etudiant/catalogue">
+    <lucide-icon [img]="icones.ArrowLeft" [size]="16" /> Retour au catalogue
+  </a>
+
+  @if (erreur(); as e) {
+    <div class="carte etat">
+      <lucide-icon [img]="icones.CircleAlert" [size]="32" />
+      <p>{{ e }}</p>
+      <button type="button" class="btn btn-secondaire" (click)="charger()">
+        <lucide-icon [img]="icones.RefreshCw" [size]="16" /> Réessayer
+      </button>
+    </div>
+  } @else if (detail(); as d) {
+    @let f = d.formation;
+    <header class="entete">
+      <div>
+        <p class="surtitre">{{ f.categorie }}</p>
+        <h1>{{ f.titre }}</h1>
+        <p class="sous-titre">{{ f.description }}</p>
+      </div>
+    </header>
+
+    <div class="colonnes">
+      <div class="carte">
+        <h2>Informations</h2>
+        <ul class="infos">
+          <li><lucide-icon [img]="icones.CalendarDays" [size]="18" />
+            Du <strong>{{ f.dateDebut | date: 'd MMMM y' }}</strong> au <strong>{{ f.dateFin | date: 'd MMMM y' }}</strong></li>
+          @if (f.duree) { <li><lucide-icon [img]="icones.Clock" [size]="18" /> {{ f.duree }} heures de formation</li> }
+          @if (f.formateur) {
+            <li><lucide-icon [img]="icones.UserRound" [size]="18" />
+              {{ f.formateur }}@if (d.formateurSpecialite) { <span class="detail-info">· {{ d.formateurSpecialite }}</span> }</li>
+          }
+        </ul>
+
+        <h2>Étapes d'évaluation</h2>
+        @if (d.etapes.length) {
+          <ol class="etapes">
+            @for (e of d.etapes; track e.code) {
+              <li><span>{{ e.libelle }}</span><span class="coef">coef. {{ e.coefficient }}</span></li>
+            }
+          </ol>
+          <p class="aide-champ">Moyenne = Σ (note × coefficient) / {{ totalCoefficients(d) }}. La formation est validée à partir de 10 / 20.</p>
+        } @else {
+          <p class="aide-champ">Les étapes seront définies par le formateur.</p>
+        }
+      </div>
+
+      <aside class="carte inscription">
+        <p class="prix">{{ f.prix | currency: 'EUR' : 'symbol' : '1.0-0' }}</p>
+        <span class="places" [class.pleine]="f.placesRestantes === 0">
+          @if (f.placesRestantes === 0) { Complète : aucune place restante }
+          @else { {{ f.placesRestantes }} place{{ f.placesRestantes > 1 ? 's' : '' }} restante{{ f.placesRestantes > 1 ? 's' : '' }} sur {{ f.capaciteMax }} }
+        </span>
+        <span class="jauge" role="img" [attr.aria-label]="f.nbInscrits + ' inscrits sur ' + f.capaciteMax + ' places'">
+          <span [style.width.%]="100 * f.nbInscrits / f.capaciteMax" [class.pleine]="f.placesRestantes === 0"></span>
+        </span>
+
+        @switch (f.disponibilite) {
+          @case ('OUVERTE') {
+            <button type="button" class="btn btn-primaire btn-bloc" (click)="fenetre.set('inscription')">S'inscrire</button>
+          }
+          @case ('INSCRIT') {
+            <p class="etat-badge validee">Vous êtes inscrit(e) à cette formation</p>
+            @if (d.annulable) {
+              <button type="button" class="btn btn-secondaire btn-bloc" (click)="fenetre.set('annulation')">Annuler mon inscription</button>
+            } @else {
+              <p class="aide-champ">La formation a commencé : l'inscription ne peut plus être annulée.</p>
+            }
+          }
+          @case ('COMPLETE') {
+            <button type="button" class="btn btn-bloc ferme" disabled>Complète</button>
+          }
+          @default {
+            <button type="button" class="btn btn-bloc ferme" disabled>Inscriptions closes</button>
+            <p class="aide-champ">Cette formation a déjà commencé.</p>
+          }
+        }
+      </aside>
+    </div>
+
+    <app-modale [ouverte]="fenetre() === 'inscription'" titre="Confirmer mon inscription" (fermer)="fenetre.set(null)">
+      @if (fenetre() === 'inscription') {
+        <app-fenetre-inscription [formation]="f" (inscrit)="apresInscription($event)" (annule)="fenetre.set(null)" />
+      }
+    </app-modale>
+    <app-modale [ouverte]="fenetre() === 'annulation'" titre="Annuler mon inscription ?" (fermer)="fenetre.set(null)">
+      @if (fenetre() === 'annulation' && d.inscriptionId) {
+        <app-fenetre-annulation [inscriptionId]="d.inscriptionId" [titre]="f.titre" [dateDebut]="f.dateDebut"
+                                (annulee)="apresAnnulation($event)" (garde)="fenetre.set(null)" />
+      }
+    </app-modale>
+  } @else {
+    <div class="squelette" aria-busy="true" aria-label="Chargement de la formation">
+      @for (i of [1, 2, 3]; track i) { <div class="barre"></div> }
+    </div>
+  }
+</section>
