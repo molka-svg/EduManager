@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { Routes } from '@angular/router';
+import { Route, Routes } from '@angular/router';
 
 import { authGuard, inviteGuard, roleGuard } from './core/auth/auth.guards';
 import { Role } from './core/auth/auth.models';
@@ -9,16 +9,21 @@ import { MENU_PAR_ROLE } from './layout/menu';
 const accueil = () => import('./pages/accueil/accueil').then((m) => m.Accueil);
 const pageInfo = () => import('./pages/page-info/page-info').then((m) => m.PageInfo);
 
+/** Pages déjà développées, par lien du menu. Les autres affichent "bientôt disponible". */
+const PAGES: Record<string, Route['loadComponent']> = {
+  '/admin/comptes': () => import('./pages/admin/comptes/comptes').then((m) => m.Comptes),
+};
+
 /**
- * Espace d'un rôle : son tableau de bord, puis une page "bientôt disponible"
- * pour chaque entrée de menu pas encore développée.
+ * Espace d'un rôle : son tableau de bord, puis une page par entrée de menu
+ * (la vraie page si elle existe, sinon "bientôt disponible").
  */
 function espace(role: Role, chemin: string): Routes {
-  const pagesAVenir = MENU_PAR_ROLE[role].slice(1).map((entree) => ({
+  const pagesAVenir: Routes = MENU_PAR_ROLE[role].slice(1).map((entree) => ({
     path: entree.lien.split('/').pop()!,
     title: `${entree.libelle} · EduManager`,
-    loadComponent: pageInfo,
-    data: { type: 'construction', rubrique: entree.libelle },
+    loadComponent: PAGES[entree.lien] ?? pageInfo,
+    data: PAGES[entree.lien] ? {} : { type: 'construction', rubrique: entree.libelle },
   }));
   return [
     {

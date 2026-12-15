@@ -134,7 +134,16 @@ lucide-icon { display: inline-flex; flex: none; }
 }
 .btn-fantome:hover:not(:disabled) { background: var(--violet-50); color: var(--violet-700); }
 
+.btn-danger {
+  color: #fff;
+  background: var(--erreur-600);
+  box-shadow: 0 6px 18px -6px rgba(194, 65, 12, .5);
+}
+.btn-danger:hover:not(:disabled) { background: #9a3412; }
+
 .btn-bloc { width: 100%; }
+
+.mono { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace !important; }
 
 /* ---------------------------------------------------------------------
    Formulaires
@@ -156,7 +165,8 @@ lucide-icon { display: inline-flex; flex: none; }
   color: var(--texte-pale);
   pointer-events: none;
 }
-.saisie input {
+.saisie input,
+.saisie select {
   width: 100%;
   min-height: 48px;
   padding: .7rem 1rem;
@@ -169,14 +179,23 @@ lucide-icon { display: inline-flex; flex: none; }
 }
 .saisie > .icone-gauche + input { padding-left: 2.75rem; }
 .saisie input::placeholder { color: var(--texte-pale); font-weight: 400; }
-.saisie input:hover { border-color: var(--violet-200); }
-.saisie input:focus {
+.saisie select {
+  appearance: none;
+  padding-right: 2.5rem;
+  cursor: pointer;
+  /* petite flèche violette */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236338b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right .9rem center;
+}
+.saisie input:hover, .saisie select:hover { border-color: var(--violet-200); }
+.saisie input:focus, .saisie select:focus {
   outline: none;
   border-color: var(--violet-500);
   box-shadow: 0 0 0 4px rgba(124, 77, 219, .15);
 }
-.saisie.invalide input { border-color: var(--erreur-600); }
-.saisie.invalide input:focus { box-shadow: 0 0 0 4px rgba(194, 65, 12, .12); }
+.saisie.invalide input, .saisie.invalide select { border-color: var(--erreur-600); }
+.saisie.invalide input:focus, .saisie.invalide select:focus { box-shadow: 0 0 0 4px rgba(194, 65, 12, .12); }
 
 .saisie .bouton-oeil {
   position: absolute; right: .35rem;

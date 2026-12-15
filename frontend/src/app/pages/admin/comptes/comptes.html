@@ -1,0 +1,392 @@
+<section class="page apparition">
+  <!-- En-tête -->
+  <header class="entete">
+    <div>
+      <p class="surtitre">Administration</p>
+      <h1>Comptes utilisateurs</h1>
+      <p class="sous-titre">Créez les accès de l'école, modifiez-les, et désactivez ceux qui ne doivent plus se connecter.</p>
+    </div>
+    <button type="button" class="btn btn-primaire" (click)="ouvrirCreation()">
+      <lucide-icon [img]="icones.Plus" [size]="18" /> Nouveau compte
+    </button>
+  </header>
+
+  <!-- Résumé : chaque pastille est aussi un filtre rapide -->
+  <div class="resume" role="group" aria-label="Filtres rapides">
+    @let r = resume();
+    @let f = filtres();
+    <button type="button" class="pastille" [class.active]="!f.role && !f.actif" (click)="filtreRapide('', '')">
+      <span class="valeur">{{ r?.total ?? '–' }}</span><span class="libelle">Tous les comptes</span>
+    </button>
+    <button type="button" class="pastille etudiant" [class.active]="f.role === 'ETUDIANT' && !f.actif" (click)="filtreRapide('ETUDIANT', '')">
+      <span class="valeur">{{ r?.etudiants ?? '–' }}</span><span class="libelle">Étudiants</span>
+    </button>
+    <button type="button" class="pastille formateur" [class.active]="f.role === 'FORMATEUR' && !f.actif" (click)="filtreRapide('FORMATEUR', '')">
+      <span class="valeur">{{ r?.formateurs ?? '–' }}</span><span class="libelle">Formateurs</span>
+    </button>
+    <button type="button" class="pastille admin" [class.active]="f.role === 'ADMIN' && !f.actif" (click)="filtreRapide('ADMIN', '')">
+      <span class="valeur">{{ r?.administrateurs ?? '–' }}</span><span class="libelle">Administrateurs</span>
+    </button>
+    <button type="button" class="pastille inactif" [class.active]="!f.role && f.actif === 'false'" (click)="filtreRapide('', 'false')">
+      <span class="valeur">{{ r?.inactifs ?? '–' }}</span><span class="libelle">Désactivés</span>
+    </button>
+  </div>
+
+  <div class="carte liste">
+    <!-- Barre de filtres -->
+    <div class="outils">
+      <label class="recherche saisie">
+        <span class="sr-only">Rechercher un compte</span>
+        <lucide-icon class="icone-gauche" [img]="icones.Search" [size]="18" />
+        <input type="search" placeholder="Nom, prénom ou e-mail…" [value]="f.recherche"
+               (input)="rechercher($any($event.target).value)" />
+      </label>
+      <label class="saisie filtre">
+        <span class="sr-only">Filtrer par rôle</span>
+        <select [value]="f.role" (change)="filtrerRole($any($event.target).value)">
+          <option value="">Tous les rôles</option>
+          @for (role of roles; track role) {
+            <option [value]="role">{{ libelleRole[role] }}</option>
+          }
+        </select>
+      </label>
+      <label class="saisie filtre">
+        <span class="sr-only">Filtrer par statut</span>
+        <select [value]="f.actif" (change)="filtrerStatut($any($event.target).value)">
+          <option value="">Tous les statuts</option>
+          <option value="true">Actifs</option>
+          <option value="false">Désactivés</option>
+        </select>
+      </label>
+      @if (filtresActifs()) {
+        <button type="button" class="btn btn-fantome" (click)="reinitialiserFiltres()">Effacer les filtres</button>
+      }
+    </div>
+
+    <!-- Contenu -->
+    @if (erreurChargement(); as erreur) {
+      <div class="etat">
+        <lucide-icon [img]="icones.CircleAlert" [size]="32" />
+        <p>{{ erreur }}</p>
+        <button type="button" class="btn btn-secondaire" (click)="charger()">
+          <lucide-icon [img]="icones.RefreshCw" [size]="16" /> Réessayer
+        </button>
+      </div>
+    } @else if (page(); as p) {
+      @if (p.contenu.length === 0) {
+        <div class="etat">
+          <lucide-icon [img]="filtresActifs() ? icones.Search : icones.Users" [size]="32" />
+          @if (filtresActifs()) {
+            <p>Aucun compte ne correspond à votre recherche.</p>
+            <button type="button" class="btn btn-secondaire" (click)="reinitialiserFiltres()">Effacer les filtres</button>
+          } @else {
+            <p>Aucun compte pour le moment.</p>
+          }
+        </div>
+      } @else {
+        <div class="tableau" [class.attenue]="chargement()" [attr.aria-busy]="chargement()">
+          <div class="ligne entetes" aria-hidden="true">
+            <span>Utilisateur</span><span>Rôle</span><span>Statut</span><span>Créé le</span><span class="a-droite">Actions</span>
+          </div>
+          <ul role="list">
+            @for (compte of p.contenu; track compte.id) {
+              <li class="ligne" [class.desactive]="!compte.actif">
+                <div class="utilisateur">
+                  <span class="avatar" [attr.data-role]="compte.role" aria-hidden="true">{{ initiales(compte) }}</span>
+                  <div class="identite">
+                    <strong>
+                      {{ nomComplet(compte) }}
+                      @if (estMoi(compte)) { <span class="vous">vous</span> }
+                    </strong>
+                    <span class="email">{{ compte.email }}</span>
+                  </div>
+                </div>
+                <div class="role">
+                  <span class="badge" [attr.data-role]="compte.role">{{ libelleRole[compte.role] }}</span>
+                  <span class="detail">{{ detail(compte) }}</span>
+                </div>
+                <div>
+                  <span class="statut" [class.inactif]="!compte.actif">
+                    <span class="point" aria-hidden="true"></span>{{ compte.actif ? 'Actif' : 'Désactivé' }}
+                  </span>
+                </div>
+                <div class="date">
+                  <span class="etiquette-mobile">Créé le </span>{{ compte.dateCreation | date: 'd MMM y' }}
+                </div>
+                <div class="actions">
+                  <button type="button" class="action" (click)="ouvrirModification(compte)"
+                          [attr.aria-label]="'Modifier ' + compte.email" title="Modifier">
+                    <lucide-icon [img]="icones.Pencil" [size]="17" />
+                  </button>
+                  <button type="button" class="action" (click)="ouvrirMotDePasse(compte)"
+                          [attr.aria-label]="'Réinitialiser le mot de passe de ' + compte.email" title="Réinitialiser le mot de passe">
+                    <lucide-icon [img]="icones.KeyRound" [size]="17" />
+                  </button>
+                  <button type="button" class="action" [class.danger]="compte.actif" [class.succes]="!compte.actif"
+                          (click)="demanderStatut(compte)" [disabled]="estMoi(compte)"
+                          [attr.aria-label]="(compte.actif ? 'Désactiver ' : 'Réactiver ') + compte.email"
+                          [title]="estMoi(compte) ? 'Vous ne pouvez pas désactiver votre propre compte' : (compte.actif ? 'Désactiver' : 'Réactiver')">
+                    <lucide-icon [img]="compte.actif ? icones.UserRoundX : icones.Power" [size]="17" />
+                  </button>
+                </div>
+              </li>
+            }
+          </ul>
+        </div>
+
+        <!-- Pagination -->
+        <footer class="pagination">
+          <label class="taille">
+            Lignes par page
+            <select [value]="'' + f.taille" (change)="changerTaille($any($event.target).value)">
+              <option value="10">10</option>
+              <option value="20">20</option>
+              <option value="50">50</option>
+            </select>
+          </label>
+          <span class="plage" aria-live="polite">{{ plage() }}</span>
+          <div class="fleches">
+            <button type="button" class="action" [disabled]="p.page === 0 || chargement()" (click)="allerPage(p.page - 1)" aria-label="Page précédente">
+              <lucide-icon [img]="icones.ChevronLeft" [size]="18" />
+            </button>
+            <button type="button" class="action" [disabled]="p.page + 1 >= p.totalPages || chargement()" (click)="allerPage(p.page + 1)" aria-label="Page suivante">
+              <lucide-icon [img]="icones.ChevronRight" [size]="18" />
+            </button>
+          </div>
+        </footer>
+      }
+    } @else {
+      <!-- Premier chargement : silhouettes -->
+      <div class="squelette" aria-busy="true" aria-label="Chargement des comptes">
+        @for (i of [1, 2, 3, 4]; track i) { <div class="barre"></div> }
+      </div>
+    }
+  </div>
+</section>
+
+<!-- =============================================================== -->
+<!-- Fenêtre : créer / modifier                                       -->
+<!-- =============================================================== -->
+<app-modale [ouverte]="!!fenFormulaire()" [large]="true" (fermer)="fermer()"
+            [titre]="fenFormulaire()?.compte ? 'Modifier le compte' : 'Nouveau compte'">
+  @if (fenFormulaire(); as fen) {
+    @let c = formulaire.controls;
+    @let creation = !fen.compte;
+    <form [formGroup]="formulaire" (ngSubmit)="enregistrer()" novalidate>
+      @if (erreurFenetre(); as erreur) {
+        <div class="alerte alerte-erreur" role="alert">
+          <lucide-icon [img]="icones.CircleAlert" [size]="18" /> {{ erreur }}
+        </div>
+      }
+
+      <fieldset class="choix-role" [disabled]="!creation">
+        <legend>Rôle</legend>
+        @for (role of roles; track role) {
+          <label class="carte-role" [attr.data-role]="role">
+            <input type="radio" formControlName="role" [value]="role" />
+            <span class="nom-role">{{ libelleRole[role] }}</span>
+            <span class="desc-role">
+              @switch (role) {
+                @case ('ETUDIANT') { S'inscrit et consulte ses notes }
+                @case ('FORMATEUR') { Anime des formations et note }
+                @case ('ADMIN') { Gère toute l'école }
+              }
+            </span>
+          </label>
+        }
+        @if (!creation) {
+          <p class="aide-champ">Le rôle ne peut pas être modifié : le compte est relié à son profil.</p>
+        }
+      </fieldset>
+
+      @if (roleChoisi() !== 'ADMIN') {
+        <div class="deux-colonnes">
+          <div class="champ">
+            <label for="prenom">Prénom</label>
+            <div class="saisie" [class.invalide]="c.prenom.touched && c.prenom.invalid">
+              <input id="prenom" formControlName="prenom" autocomplete="off" [attr.aria-invalid]="c.prenom.touched && c.prenom.invalid" />
+            </div>
+            @if (c.prenom.touched && c.prenom.invalid) {
+              <span class="message-champ" role="alert">{{ c.prenom.errors?.['serveur'] ?? 'Le prénom est obligatoire.' }}</span>
+            }
+          </div>
+          <div class="champ">
+            <label for="nom">Nom</label>
+            <div class="saisie" [class.invalide]="c.nom.touched && c.nom.invalid">
+              <input id="nom" formControlName="nom" autocomplete="off" [attr.aria-invalid]="c.nom.touched && c.nom.invalid" />
+            </div>
+            @if (c.nom.touched && c.nom.invalid) {
+              <span class="message-champ" role="alert">{{ c.nom.errors?.['serveur'] ?? 'Le nom est obligatoire.' }}</span>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="champ">
+        <label for="email">Adresse e-mail</label>
+        <div class="saisie" [class.invalide]="c.email.touched && c.email.invalid">
+          <input id="email" type="email" formControlName="email" autocomplete="off" placeholder="prenom.nom@edumanager.fr"
+                 [attr.aria-invalid]="c.email.touched && c.email.invalid" />
+        </div>
+        @if (c.email.touched && c.email.invalid) {
+          <span class="message-champ" role="alert">
+            {{ c.email.errors?.['serveur'] ?? (c.email.errors?.['required'] ? "L'e-mail est obligatoire." : "L'e-mail n'est pas valide.") }}
+          </span>
+        } @else {
+          <span class="aide-champ">C'est l'identifiant de connexion.</span>
+        }
+      </div>
+
+      @if (roleChoisi() === 'ETUDIANT') {
+        <div class="champ">
+          <label for="niveau">Niveau</label>
+          <div class="saisie" [class.invalide]="c.niveau.touched && c.niveau.invalid">
+            <select id="niveau" formControlName="niveau" [attr.aria-invalid]="c.niveau.touched && c.niveau.invalid">
+              <option value="" disabled>Choisir un niveau</option>
+              @for (n of niveaux; track n) { <option [value]="n">{{ n }}</option> }
+            </select>
+          </div>
+          @if (c.niveau.touched && c.niveau.invalid) {
+            <span class="message-champ" role="alert">Le niveau est obligatoire.</span>
+          }
+        </div>
+      }
+
+      @if (roleChoisi() === 'FORMATEUR') {
+        <div class="champ">
+          <label for="specialite">Spécialité</label>
+          <div class="saisie" [class.invalide]="c.specialite.touched && c.specialite.invalid">
+            <input id="specialite" formControlName="specialite" placeholder="Ex. : Développement web"
+                   [attr.aria-invalid]="c.specialite.touched && c.specialite.invalid" />
+          </div>
+          @if (c.specialite.touched && c.specialite.invalid) {
+            <span class="message-champ" role="alert">{{ c.specialite.errors?.['serveur'] ?? 'La spécialité est obligatoire.' }}</span>
+          }
+        </div>
+      }
+
+      @if (creation) {
+        <div class="champ">
+          <label for="motDePasse">Mot de passe provisoire</label>
+          <div class="saisie avec-boutons" [class.invalide]="c.motDePasse.touched && c.motDePasse.invalid">
+            <input id="motDePasse" formControlName="motDePasse" autocomplete="new-password" spellcheck="false" class="mono"
+                   [attr.aria-invalid]="c.motDePasse.touched && c.motDePasse.invalid" />
+            <button type="button" class="bouton-oeil" (click)="genererDansFormulaire()" title="Générer un autre" aria-label="Générer un autre mot de passe">
+              <lucide-icon [img]="icones.Dices" [size]="18" />
+            </button>
+          </div>
+          @if (c.motDePasse.touched && c.motDePasse.invalid) {
+            <span class="message-champ" role="alert">8 caractères minimum, avec au moins une lettre et un chiffre.</span>
+          } @else {
+            <span class="aide-champ">Généré automatiquement. L'utilisateur pourra le changer après sa première connexion.</span>
+          }
+        </div>
+      }
+
+      <div class="boutons">
+        <button type="button" class="btn btn-fantome" (click)="fermer()" [disabled]="envoiEnCours()">Annuler</button>
+        <button type="submit" class="btn btn-primaire" [disabled]="envoiEnCours()">
+          @if (envoiEnCours()) { <lucide-icon class="tourne" [img]="icones.LoaderCircle" [size]="18" /> }
+          {{ creation ? 'Créer le compte' : 'Enregistrer' }}
+        </button>
+      </div>
+    </form>
+  }
+</app-modale>
+
+<!-- =============================================================== -->
+<!-- Fenêtre : réinitialiser le mot de passe                          -->
+<!-- =============================================================== -->
+<app-modale [ouverte]="!!fenMotDePasse()" titre="Réinitialiser le mot de passe" (fermer)="fermer()">
+  @if (fenMotDePasse(); as fen) {
+    <form [formGroup]="formulaireMotDePasse" (ngSubmit)="reinitialiserMotDePasse()" novalidate>
+      <p class="texte-fenetre">
+        Un nouveau mot de passe provisoire sera attribué à <strong>{{ fen.compte.email }}</strong>.
+        L'ancien ne fonctionnera plus.
+      </p>
+      @if (erreurFenetre(); as erreur) {
+        <div class="alerte alerte-erreur" role="alert"><lucide-icon [img]="icones.CircleAlert" [size]="18" /> {{ erreur }}</div>
+      }
+      @let mdp = formulaireMotDePasse.controls.motDePasse;
+      <div class="champ">
+        <label for="provisoire">Mot de passe provisoire</label>
+        <div class="saisie avec-boutons" [class.invalide]="mdp.touched && mdp.invalid">
+          <input id="provisoire" formControlName="motDePasse" autocomplete="new-password" spellcheck="false" class="mono" />
+          <button type="button" class="bouton-oeil" (click)="genererProvisoire()" title="Générer un autre" aria-label="Générer un autre mot de passe">
+            <lucide-icon [img]="icones.Dices" [size]="18" />
+          </button>
+        </div>
+        @if (mdp.touched && mdp.invalid) {
+          <span class="message-champ" role="alert">8 caractères minimum, avec au moins une lettre et un chiffre.</span>
+        }
+      </div>
+      <div class="boutons">
+        <button type="button" class="btn btn-fantome" (click)="fermer()" [disabled]="envoiEnCours()">Annuler</button>
+        <button type="submit" class="btn btn-primaire" [disabled]="envoiEnCours()">
+          @if (envoiEnCours()) { <lucide-icon class="tourne" [img]="icones.LoaderCircle" [size]="18" /> }
+          Réinitialiser
+        </button>
+      </div>
+    </form>
+  }
+</app-modale>
+
+<!-- =============================================================== -->
+<!-- Fenêtre : confirmer la désactivation                             -->
+<!-- =============================================================== -->
+<app-modale [ouverte]="!!fenStatut()" titre="Désactiver ce compte ?" (fermer)="fermer()">
+  @if (fenStatut(); as fen) {
+    <div class="confirmation">
+      <span class="icone-danger" aria-hidden="true"><lucide-icon [img]="icones.UserRoundX" [size]="26" /></span>
+      <p class="texte-fenetre">
+        <strong>{{ nomComplet(fen.compte) }}</strong> ({{ fen.compte.email }}) ne pourra plus se connecter,
+        et sa session en cours sera fermée immédiatement.
+        Ses données sont conservées : vous pourrez réactiver le compte à tout moment.
+      </p>
+    </div>
+    @if (erreurFenetre(); as erreur) {
+      <div class="alerte alerte-erreur" role="alert"><lucide-icon [img]="icones.CircleAlert" [size]="18" /> {{ erreur }}</div>
+    }
+    <div class="boutons">
+      <button type="button" class="btn btn-fantome" (click)="fermer()" [disabled]="envoiEnCours()">Annuler</button>
+      <button type="button" class="btn btn-danger" (click)="confirmerStatut()" [disabled]="envoiEnCours()">
+        @if (envoiEnCours()) { <lucide-icon class="tourne" [img]="icones.LoaderCircle" [size]="18" /> }
+        Désactiver
+      </button>
+    </div>
+  }
+</app-modale>
+
+<!-- =============================================================== -->
+<!-- Fenêtre : identifiants à transmettre                             -->
+<!-- =============================================================== -->
+<app-modale [ouverte]="!!fenIdentifiants()" [titre]="fenIdentifiants()?.titre ?? ''" (fermer)="fermer()">
+  @if (fenIdentifiants(); as fen) {
+    <div class="identifiants">
+      <span class="icone-succes" aria-hidden="true"><lucide-icon [img]="icones.BadgeCheck" [size]="28" /></span>
+      <p class="texte-fenetre">Transmettez ces identifiants à la personne concernée.
+        <strong>Le mot de passe ne sera plus affiché</strong> après la fermeture de cette fenêtre.</p>
+      <dl>
+        <div>
+          <dt>E-mail</dt>
+          <dd><span>{{ fen.email }}</span>
+            <button type="button" class="action" (click)="copier(fen.email)" aria-label="Copier l'e-mail" title="Copier">
+              <lucide-icon [img]="icones.Copy" [size]="16" /></button></dd>
+        </div>
+        <div>
+          <dt>Mot de passe provisoire</dt>
+          <dd><span class="mono">{{ fen.motDePasse }}</span>
+            <button type="button" class="action" (click)="copier(fen.motDePasse)" aria-label="Copier le mot de passe" title="Copier">
+              <lucide-icon [img]="icones.Copy" [size]="16" /></button></dd>
+        </div>
+      </dl>
+      <p class="aide-champ"><lucide-icon [img]="icones.ShieldCheck" [size]="14" /> Conseillez-lui de le modifier dès sa première connexion (« Mon mot de passe »).</p>
+    </div>
+    <div class="boutons">
+      <button type="button" class="btn btn-secondaire" (click)="copier('E-mail : ' + fen.email + '\nMot de passe : ' + fen.motDePasse)">
+        <lucide-icon [img]="icones.Copy" [size]="16" /> Tout copier
+      </button>
+      <button type="button" class="btn btn-primaire" (click)="fermer()">Terminé</button>
+    </div>
+  }
+</app-modale>
