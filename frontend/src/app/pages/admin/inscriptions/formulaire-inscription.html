@@ -1,0 +1,85 @@
+<form (submit)="$event.preventDefault(); envoyer()" novalidate>
+  <!-- 1. Étudiant -->
+  <fieldset class="sans-cadre champ">
+    <legend class="legende">Étudiant</legend>
+    @if (etudiant(); as e) {
+      <div class="choix-fait">
+        <span class="avatar" aria-hidden="true">{{ initiales(e) }}</span>
+        <span class="identite">
+          <strong>{{ e.prenom }} {{ e.nom }}</strong>
+          <span class="secondaire">{{ e.email }} · {{ e.niveau }}</span>
+        </span>
+        <button type="button" class="btn btn-fantome" (click)="changerEtudiant()">Changer</button>
+      </div>
+    } @else {
+      <label class="saisie" [class.invalide]="tentative()">
+        <span class="sr-only">Rechercher un étudiant</span>
+        <lucide-icon class="icone-gauche" [img]="icones.Search" [size]="18" />
+        <input type="search" placeholder="Nom, prénom ou e-mail…" autocomplete="off"
+               [value]="recherche()" (input)="saisir($any($event.target).value)" />
+      </label>
+      <ul class="resultats" role="list" [class.attenue]="rechercheEnCours()" aria-live="polite">
+        @for (e of resultats(); track e.id) {
+          <li>
+            <button type="button" class="resultat" (click)="choisir(e)">
+              <span class="avatar" aria-hidden="true">{{ initiales(e) }}</span>
+              <span class="identite">
+                <strong>{{ e.prenom }} {{ e.nom }}</strong>
+                <span class="secondaire">{{ e.email }}</span>
+              </span>
+              <span class="badge">{{ e.niveau }}</span>
+            </button>
+          </li>
+        } @empty {
+          @if (!rechercheEnCours()) { <li class="aucun">Aucun étudiant actif ne correspond.</li> }
+        }
+      </ul>
+      @if (tentative()) { <p class="message-champ">Choisissez un étudiant.</p> }
+    }
+  </fieldset>
+
+  <!-- 2. Formation -->
+  <div class="champ">
+    <label for="formation-inscription">Formation</label>
+    <div class="saisie" [class.invalide]="tentative() && !formationId()">
+      <select id="formation-inscription" [value]="formationId()" (change)="choisirFormation($any($event.target).value)">
+        <option value="">Choisir une formation…</option>
+        <optgroup label="Inscriptions ouvertes">
+          @for (f of ouvertes(); track f.id) {
+            <option [value]="f.id">
+              {{ f.titre }} · {{ f.dateDebut | date: 'd MMM y' }} · {{ f.placesRestantes }} place{{ f.placesRestantes > 1 ? 's' : '' }}
+            </option>
+          }
+        </optgroup>
+        @if (fermees().length) {
+          <optgroup label="Inscriptions closes">
+            @for (f of fermees(); track f.id) {
+              <option [value]="f.id" disabled>
+                {{ f.titre }} · {{ f.statut === 'ARCHIVEE' ? 'archivée' : f.placesRestantes === 0 ? 'complète' : 'commencée' }}
+              </option>
+            }
+          </optgroup>
+        }
+      </select>
+    </div>
+    @if (tentative() && !formationId()) { <p class="message-champ">Choisissez une formation.</p> }
+    @if (formation(); as f) {
+      <div class="jauge-places" aria-live="polite">
+        <span class="remplissage"><span [style.width.%]="100 * f.nbInscrits / f.capaciteMax"></span></span>
+        <span class="aide-champ">{{ f.nbInscrits }} / {{ f.capaciteMax }} inscrits · début le {{ f.dateDebut | date: 'd MMMM y' }}</span>
+      </div>
+    }
+  </div>
+
+  @if (erreur(); as message) {
+    <div class="alerte alerte-erreur" role="alert"><lucide-icon [img]="icones.CircleAlert" [size]="18" /> {{ message }}</div>
+  }
+
+  <div class="boutons">
+    <button type="button" class="btn btn-fantome" (click)="annule.emit()" [disabled]="envoiEnCours()">Annuler</button>
+    <button type="submit" class="btn btn-primaire" [disabled]="envoiEnCours()">
+      @if (envoiEnCours()) { <lucide-icon class="tourne" [img]="icones.LoaderCircle" [size]="18" /> }
+      Inscrire
+    </button>
+  </div>
+</form>
