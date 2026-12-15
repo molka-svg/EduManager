@@ -1,0 +1,154 @@
+<section class="fiche apparition">
+  <a class="retour" routerLink="/admin/formateurs">
+    <lucide-icon [img]="icones.ArrowLeft" [size]="16" /> Tous les formateurs
+  </a>
+
+  @if (introuvable()) {
+    <div class="carte etat">
+      <lucide-icon [img]="icones.CircleAlert" [size]="32" />
+      <p>Ce formateur n'existe pas, ou a été supprimé.</p>
+      <a class="btn btn-secondaire" routerLink="/admin/formateurs">Retour à la liste</a>
+    </div>
+  } @else if (erreur(); as message) {
+    <div class="carte etat">
+      <lucide-icon [img]="icones.CircleAlert" [size]="32" />
+      <p>{{ message }}</p>
+      <button type="button" class="btn btn-secondaire" (click)="charger()">
+        <lucide-icon [img]="icones.RefreshCw" [size]="16" /> Réessayer
+      </button>
+    </div>
+  } @else if (fiche(); as f) {
+    @let fo = f.formateur;
+
+    <header class="carte identite-fiche">
+      <span class="avatar grand" data-role="FORMATEUR" aria-hidden="true">{{ initiales() }}</span>
+      <div class="infos">
+        <p class="surtitre">Fiche formateur</p>
+        <h1>{{ fo.prenom }} {{ fo.nom }}</h1>
+        <p class="email">{{ fo.email }}</p>
+        <div class="etiquettes">
+          <span class="badge peche">{{ fo.specialite }}</span>
+          <span class="statut" [class.inactif]="fo.statut === 'INACTIF'">
+            <span class="point" aria-hidden="true"></span>{{ fo.statut === 'ACTIF' ? 'Actif' : 'Inactif' }}
+          </span>
+        </div>
+        <p class="compte">
+          <lucide-icon [img]="icones.KeyRound" [size]="15" />
+          @if (f.compteId) {
+            Compte de connexion {{ f.compteActif ? 'actif' : 'désactivé' }}
+          } @else {
+            Aucun compte de connexion
+          }
+        </p>
+      </div>
+      <div class="boutons-fiche">
+        <button type="button" class="btn btn-secondaire" (click)="fenetre.set('modification')">
+          <lucide-icon [img]="icones.Pencil" [size]="16" /> Modifier
+        </button>
+        <button type="button" class="btn btn-fantome danger" (click)="ouvrirSuppression()">
+          <lucide-icon [img]="icones.Trash2" [size]="16" /> Supprimer
+        </button>
+      </div>
+    </header>
+
+    <div class="chiffres">
+      <div class="carte chiffre">
+        <span class="valeur">{{ f.formations.length }}</span>
+        <span class="libelle">Formation{{ f.formations.length > 1 ? 's' : '' }} au total</span>
+      </div>
+      <div class="carte chiffre">
+        <span class="valeur">{{ enCours() }}</span>
+        <span class="libelle">Ouverte{{ enCours() > 1 ? 's' : '' }} ou complète{{ enCours() > 1 ? 's' : '' }}</span>
+      </div>
+      <div class="carte chiffre">
+        <span class="valeur">{{ totalInscrits() }}</span>
+        <span class="libelle">Étudiant{{ totalInscrits() > 1 ? 's' : '' }} inscrit{{ totalInscrits() > 1 ? 's' : '' }}</span>
+      </div>
+    </div>
+
+    <section class="carte liste-fiche" aria-labelledby="titre-formations">
+      <h2 id="titre-formations">Formations dont il est responsable</h2>
+      @if (f.formations.length === 0) {
+        <div class="etat petit">
+          <lucide-icon [img]="icones.BookOpen" [size]="28" />
+          <p>Aucune formation ne lui est encore confiée.</p>
+        </div>
+      } @else {
+        <div class="table-defilante">
+          <table>
+            <thead>
+              <tr><th scope="col">Formation</th><th scope="col">Dates</th><th scope="col">Statut</th><th scope="col">Remplissage</th></tr>
+            </thead>
+            <tbody>
+              @for (formation of f.formations; track formation.id) {
+                <tr [class.annulee]="formation.statut === 'ARCHIVEE'">
+                  <td><strong>{{ formation.titre }}</strong><span class="sous">{{ formation.categorie }}</span></td>
+                  <td class="sans-coupure">{{ formation.dateDebut | date: 'd MMM' }} → {{ formation.dateFin | date: 'd MMM y' }}</td>
+                  <td>
+                    <span class="badge" [class.vert]="formation.statut === 'OUVERTE'" [class.peche]="formation.statut === 'COMPLETE'"
+                          [class.gris]="formation.statut === 'ARCHIVEE'">{{ libelleStatut[formation.statut] }}</span>
+                  </td>
+                  <td>
+                    <div class="remplissage">
+                      <div class="jauge" [class.pleine]="formation.nbInscrits >= formation.capaciteMax"
+                           role="meter" [attr.aria-valuenow]="formation.nbInscrits" aria-valuemin="0" [attr.aria-valuemax]="formation.capaciteMax"
+                           [attr.aria-label]="'Places occupées : ' + formation.nbInscrits + ' sur ' + formation.capaciteMax">
+                        <span [style.width.%]="taux(formation)"></span>
+                      </div>
+                      <span class="sous">{{ formation.nbInscrits }}/{{ formation.capaciteMax }}</span>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <app-modale [ouverte]="fenetre() === 'modification'" [large]="true" titre="Modifier le formateur" (fermer)="fermer()">
+      @if (fenetre() === 'modification') {
+        <app-formulaire-formateur [formateur]="fo" (enregistre)="apresModification($event)" (annule)="fermer()" />
+      }
+    </app-modale>
+
+    <app-modale [ouverte]="fenetre() === 'suppression'" [titre]="f.formations.length > 0 ? 'Suppression impossible' : 'Supprimer ce formateur ?'"
+                (fermer)="fermer()">
+      @if (fenetre() === 'suppression') {
+        @if (f.formations.length > 0) {
+          <div class="confirmation">
+            <span class="icone-danger" aria-hidden="true"><lucide-icon [img]="icones.CircleAlert" [size]="24" /></span>
+            <p class="texte-fenetre">
+              <strong>{{ fo.prenom }} {{ fo.nom }}</strong> est responsable de
+              <strong>{{ f.formations.length }} formation{{ f.formations.length > 1 ? 's' : '' }}</strong>.
+              Réaffectez-les à un autre formateur avant de le supprimer, ou passez son statut à « Inactif ».
+            </p>
+          </div>
+          <div class="boutons">
+            <button type="button" class="btn btn-primaire" (click)="fermer()">Compris</button>
+          </div>
+        } @else {
+          <div class="confirmation">
+            <span class="icone-danger" aria-hidden="true"><lucide-icon [img]="icones.Trash2" [size]="24" /></span>
+            <p class="texte-fenetre">
+              <strong>{{ fo.prenom }} {{ fo.nom }}</strong> et son compte de connexion seront supprimés définitivement.
+              Cette action est irréversible.
+            </p>
+          </div>
+          @if (erreurSuppression(); as m) {
+            <div class="alerte alerte-erreur" role="alert"><lucide-icon [img]="icones.CircleAlert" [size]="18" /> {{ m }}</div>
+          }
+          <div class="boutons">
+            <button type="button" class="btn btn-fantome" (click)="fermer()" [disabled]="suppressionEnCours()">Annuler</button>
+            <button type="button" class="btn btn-danger" (click)="confirmerSuppression()" [disabled]="suppressionEnCours()">
+              @if (suppressionEnCours()) { <lucide-icon class="tourne" [img]="icones.LoaderCircle" [size]="18" /> }
+              Supprimer définitivement
+            </button>
+          </div>
+        }
+      }
+    </app-modale>
+  } @else {
+    <div class="carte squelette-fiche" aria-busy="true" aria-label="Chargement de la fiche"></div>
+  }
+</section>
