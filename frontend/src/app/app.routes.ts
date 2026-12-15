@@ -14,6 +14,8 @@ const PAGES: Record<string, Route['loadComponent']> = {
   '/admin/comptes': () => import('./pages/admin/comptes/comptes').then((m) => m.Comptes),
   '/admin/etudiants': () => import('./pages/admin/etudiants/etudiants').then((m) => m.Etudiants),
   '/admin/formateurs': () => import('./pages/admin/formateurs/formateurs').then((m) => m.Formateurs),
+  '/admin/inscriptions': () => import('./pages/admin/inscriptions/inscriptions').then((m) => m.Inscriptions),
+  '/admin/statistiques': () => import('./pages/admin/statistiques/statistiques').then((m) => m.Statistiques),
 };
 
 /** Pages de détail (hors menu) de chaque espace. */

@@ -1,0 +1,24 @@
+:host { display: block; }
+
+.resultats {
+  margin: .5rem 0 0; padding: 0; list-style: none;
+  display: flex; flex-direction: column; gap: .25rem;
+  min-height: 3rem; transition: opacity var(--transition);
+}
+.resultats.attenue { opacity: .55; }
+.resultat, .choix-fait {
+  display: flex; align-items: center; gap: .75rem; width: 100%;
+  padding: .5rem .65rem; border-radius: var(--rayon-m);
+  text-align: left; font: inherit; color: inherit;
+}
+.resultat { background: none; border: 1.5px solid transparent; cursor: pointer; }
+.resultat:hover, .resultat:focus-visible { background: var(--violet-50); border-color: var(--violet-200); }
+.choix-fait { background: var(--violet-50); border: 1.5px solid var(--violet-200); }
+.identite { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.identite strong { font-weight: 650; }
+.secondaire { font-size: .82rem; color: var(--texte-doux); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aucun { padding: .75rem; font-size: .9rem; color: var(--texte-pale); }
+
+.jauge-places { display: flex; flex-direction: column; gap: .35rem; margin-top: .5rem; }
+.remplissage { display: block; height: 8px; border-radius: 999px; background: var(--violet-50); overflow: hidden; }
+.remplissage span { display: block; height: 100%; border-radius: inherit; background: var(--violet-500); }
