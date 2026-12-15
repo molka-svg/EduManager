@@ -1,0 +1,11 @@
+# IDE
+.idea/
+*.iml
+
+# Systèmes
+.DS_Store
+Thumbs.db
+
+# Journaux et secrets
+*.log
+.env
