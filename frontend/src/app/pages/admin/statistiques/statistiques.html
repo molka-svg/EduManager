@@ -1,0 +1,210 @@
+<section class="gestion apparition">
+  <header class="entete">
+    <div>
+      <p class="surtitre">Administration</p>
+      <h1>Statistiques</h1>
+      <p class="sous-titre">Une vue d'ensemble de l'activité : effectifs, remplissage des formations et résultats.</p>
+    </div>
+    <button type="button" class="btn btn-secondaire" (click)="charger()" [disabled]="chargement()">
+      <lucide-icon [img]="icones.RefreshCw" [size]="16" [class.tourne]="chargement()" /> Actualiser
+    </button>
+  </header>
+
+  @if (erreur(); as message) {
+    <div class="carte etat">
+      <lucide-icon [img]="icones.CircleAlert" [size]="32" />
+      <p>{{ message }}</p>
+      <button type="button" class="btn btn-secondaire" (click)="charger()">
+        <lucide-icon [img]="icones.RefreshCw" [size]="16" /> Réessayer
+      </button>
+    </div>
+  } @else if (donnees(); as d) {
+    <!-- BF-60 et BF-63 : indicateurs clés -->
+    <ul class="indicateurs" role="list" [class.attenue]="chargement()">
+      <li class="indicateur">
+        <span class="icone"><lucide-icon [img]="icones.GraduationCap" [size]="20" /></span>
+        <span class="libelle">Étudiants</span>
+        <strong class="valeur">{{ d.totaux.etudiants | number }}</strong>
+      </li>
+      <li class="indicateur">
+        <span class="icone"><lucide-icon [img]="icones.Users" [size]="20" /></span>
+        <span class="libelle">Formateurs</span>
+        <strong class="valeur">{{ d.totaux.formateurs | number }}</strong>
+      </li>
+      <li class="indicateur">
+        <span class="icone"><lucide-icon [img]="icones.BookOpen" [size]="20" /></span>
+        <span class="libelle">Formations</span>
+        <strong class="valeur">{{ d.totaux.formations | number }}</strong>
+      </li>
+      <li class="indicateur">
+        <span class="icone"><lucide-icon [img]="icones.ClipboardList" [size]="20" /></span>
+        <span class="libelle">Inscriptions actives</span>
+        <strong class="valeur">{{ d.totaux.inscriptionsActives | number }}</strong>
+        <span class="detail">{{ d.totaux.inscriptionsAnnulees }} annulée{{ d.totaux.inscriptionsAnnulees > 1 ? 's' : '' }}</span>
+      </li>
+      <li class="indicateur">
+        <span class="icone"><lucide-icon [img]="icones.Euro" [size]="20" /></span>
+        <span class="libelle">Prix moyen</span>
+        <strong class="valeur">{{ d.prixMoyen === null ? '—' : (d.prixMoyen | number: '1.0-0') + ' €' }}</strong>
+        <span class="detail">par formation</span>
+      </li>
+      <li class="indicateur">
+        <span class="icone"><lucide-icon [img]="icones.Star" [size]="20" /></span>
+        <span class="libelle">Note moyenne</span>
+        <strong class="valeur">{{ d.noteMoyenne === null ? '—' : (d.noteMoyenne | number: '1.2-2') }}<small> / 20</small></strong>
+        <span class="detail">toutes formations notées</span>
+      </li>
+      <li class="indicateur">
+        <span class="icone"><lucide-icon [img]="icones.Percent" [size]="20" /></span>
+        <span class="libelle">Remplissage</span>
+        <strong class="valeur">{{ d.tauxRemplissage | number: '1.0-0' }}<small> %</small></strong>
+        <span class="detail">des places offertes</span>
+      </li>
+    </ul>
+
+    <div class="grille" [class.attenue]="chargement()">
+      <!-- Évolution sur 12 mois -->
+      <article class="carte graphique evolution">
+        <header>
+          <h2>Inscriptions sur les 12 derniers mois</h2>
+          <p class="aide">Nombre d'inscriptions enregistrées chaque mois (annulées comprises).</p>
+        </header>
+        @if (parMois(); as data) {
+          <div class="zone" style="height: 250px">
+            <canvas baseChart type="line" [data]="data" [options]="optionsParMois"
+                    role="img" aria-label="Courbe des inscriptions par mois sur les 12 derniers mois"></canvas>
+          </div>
+        }
+        <details class="donnees">
+          <summary>Voir les données</summary>
+          <table>
+            <thead><tr><th scope="col">Mois</th><th scope="col" class="nombre">Inscriptions</th></tr></thead>
+            <tbody>
+              @for (m of d.inscriptionsParMois; track m.mois) {
+                <tr><td>{{ libelleMois(m.mois) }}</td><td class="nombre">{{ m.nbInscriptions }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </details>
+      </article>
+
+      <!-- BF-62 : formations par catégorie -->
+      <article class="carte graphique categories">
+        <header>
+          <h2>Formations par catégorie</h2>
+          <p class="aide">Répartition des {{ d.totaux.formations }} formations du catalogue.</p>
+        </header>
+        @if (parCategorie(); as data) {
+          <div class="anneau">
+            <div class="zone" style="height: 150px">
+              <canvas baseChart type="doughnut" [data]="data" [options]="optionsParCategorie"
+                      role="img" aria-label="Graphique circulaire du nombre de formations par catégorie"></canvas>
+              <div class="centre" aria-hidden="true"><strong>{{ d.totaux.formations }}</strong><span>formations</span></div>
+            </div>
+            <!-- Légende-tableau : chaque part est nommée et chiffrée (la couleur ne porte pas seule l'information) -->
+            <table class="legende-tableau">
+              <caption class="sr-only">Nombre de formations par catégorie</caption>
+              <tbody>
+                @for (c of categories(); track c.nom) {
+                  <tr>
+                    <th scope="row"><span class="pastille-couleur" [style.background]="c.couleur" aria-hidden="true"></span>{{ c.nom }}</th>
+                    <td class="nombre">{{ c.nb }} <span class="part">· {{ c.part }} %</span></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="vide">Aucune formation pour le moment.</p>
+        }
+      </article>
+
+      <!-- BF-64 : Top 5 des formations -->
+      <article class="carte graphique">
+        <header>
+          <h2>Top 5 des formations</h2>
+          <p class="aide">Les plus demandées, en inscriptions actives.</p>
+        </header>
+        @if (top5Formations(); as data) {
+          <div class="zone" style="height: 220px">
+            <canvas baseChart type="bar" [data]="data" [options]="optionsTop5" [plugins]="pluginsTop5"
+                    role="img" aria-label="Barres des 5 formations ayant le plus d'inscrits"></canvas>
+          </div>
+        }
+        <details class="donnees">
+          <summary>Voir les données</summary>
+          <table>
+            <thead><tr><th scope="col">Formation</th><th scope="col" class="nombre">Inscrits</th><th scope="col" class="nombre">Places</th></tr></thead>
+            <tbody>
+              @for (f of d.top5Formations; track f.id) {
+                <tr><td>{{ f.titre }}</td><td class="nombre">{{ f.nbInscrits }}</td><td class="nombre">{{ f.capaciteMax }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </details>
+      </article>
+
+      <!-- BF-65 : Top 5 des étudiants -->
+      <article class="carte graphique">
+        <header>
+          <h2>Top 5 des étudiants</h2>
+          <p class="aide">Moyenne générale la plus élevée (moyenne de leurs formations notées).</p>
+        </header>
+        @if (d.top5Etudiants.length) {
+          <ol class="classement">
+            @for (e of d.top5Etudiants; track e.id; let i = $index) {
+              <li>
+                <span class="rang" [class.premier]="i === 0">{{ i + 1 }}</span>
+                <a class="personne" [routerLink]="['/admin/etudiants', e.id]">
+                  <span class="avatar" aria-hidden="true">{{ initiales(e.prenom, e.nom) }}</span>
+                  <span class="identite">
+                    <strong>{{ e.prenom }} {{ e.nom }}</strong>
+                    <span class="secondaire">{{ e.niveau }} · {{ e.nbFormationsNotees }} formation{{ e.nbFormationsNotees > 1 ? 's' : '' }} notée{{ e.nbFormationsNotees > 1 ? 's' : '' }}</span>
+                  </span>
+                </a>
+                <span class="note">{{ e.moyenne | number: '1.2-2' }}<small> / 20</small></span>
+              </li>
+            }
+          </ol>
+        } @else {
+          <p class="vide">Aucune note n'a encore été saisie.</p>
+        }
+      </article>
+
+      <!-- BF-61 : inscriptions par formation -->
+      <article class="carte graphique large">
+        <header>
+          <h2>Inscriptions par formation</h2>
+          <p class="aide">Formations en cours ou à venir, de la plus remplie à la moins remplie.</p>
+          <ul class="legende" role="list">
+            <li><span class="pastille-couleur inscrits" aria-hidden="true"></span>Inscrits</li>
+            <li><span class="pastille-couleur libres" aria-hidden="true"></span>Places libres</li>
+          </ul>
+        </header>
+        @if (parFormation(); as data) {
+          <div class="zone defilante">
+            <div [style.height.px]="hauteurParFormation()">
+              <canvas baseChart type="bar" [data]="data" [options]="optionsParFormation"
+                      role="img" aria-label="Barres du nombre d'inscrits et de places libres pour chaque formation"></canvas>
+            </div>
+          </div>
+        }
+        <details class="donnees">
+          <summary>Voir les données</summary>
+          <table>
+            <thead><tr><th scope="col">Formation</th><th scope="col" class="nombre">Inscrits</th><th scope="col" class="nombre">Places</th></tr></thead>
+            <tbody>
+              @for (f of d.inscriptionsParFormation; track f.id) {
+                <tr><td>{{ f.titre }}</td><td class="nombre">{{ f.nbInscrits }}</td><td class="nombre">{{ f.capaciteMax }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </details>
+      </article>
+    </div>
+  } @else {
+    <div class="squelette" aria-busy="true" aria-label="Chargement des statistiques">
+      @for (i of [1, 2, 3, 4]; track i) { <div class="barre"></div> }
+    </div>
+  }
+</section>
