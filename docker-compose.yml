@@ -1,0 +1,26 @@
+# Base de données MongoDB du projet EduManager
+# Démarrer : docker compose up -d
+# Arrêter  : docker compose down        (les données sont conservées)
+# Réinitialiser : docker compose down -v (efface tout, les scripts de db/ seront rejoués)
+
+services:
+  mongo:
+    image: mongo:8
+    container_name: edumanager-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      # Compte administrateur de MongoDB (valeurs du fichier .env, sinon valeurs par défaut)
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-molka}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-molka}
+      # Base dans laquelle les scripts d'initialisation s'exécutent
+      MONGO_INITDB_DATABASE: edumanager
+    volumes:
+      # Données persistantes
+      - mongo-data:/data/db
+      # Scripts exécutés automatiquement au premier démarrage (ordre alphabétique)
+      - ./db:/docker-entrypoint-initdb.d:ro
+
+volumes:
+  mongo-data:
