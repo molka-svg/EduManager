@@ -1,0 +1,74 @@
+<header class="entete apparition">
+  <span class="icone-titre"><lucide-icon [img]="icones.KeyRound" [size]="22" /></span>
+  <div>
+    <h1>Mon mot de passe</h1>
+    <p>Choisissez un mot de passe que vous êtes seul·e à connaître.</p>
+  </div>
+</header>
+
+<div class="grille">
+  <section class="carte apparition">
+    @if (erreur()) {
+      <div class="alerte alerte-erreur" role="alert">
+        <lucide-icon [img]="icones.CircleAlert" [size]="18" />
+        <span>{{ erreur() }}</span>
+      </div>
+    }
+
+    <form [formGroup]="formulaire" (ngSubmit)="soumettre()" novalidate>
+      <div class="champ">
+        <label for="actuel">Mot de passe actuel</label>
+        <div class="saisie" [class.invalide]="invalide('motDePasseActuel')">
+          <input id="actuel" [type]="visible() ? 'text' : 'password'" formControlName="motDePasseActuel" autocomplete="current-password" />
+        </div>
+        @if (invalide('motDePasseActuel')) {
+          <span class="message-champ">Indiquez votre mot de passe actuel.</span>
+        }
+      </div>
+
+      <div class="champ">
+        <label for="nouveau">Nouveau mot de passe</label>
+        <div class="saisie" [class.invalide]="invalide('nouveauMotDePasse')">
+          <input id="nouveau" [type]="visible() ? 'text' : 'password'" formControlName="nouveauMotDePasse" autocomplete="new-password" aria-describedby="aide-nouveau" />
+          <button type="button" class="bouton-oeil" (click)="visible.set(!visible())"
+                  [attr.aria-label]="visible() ? 'Masquer les mots de passe' : 'Afficher les mots de passe'">
+            <lucide-icon [img]="visible() ? icones.EyeOff : icones.Eye" [size]="18" />
+          </button>
+        </div>
+        @if (invalide('nouveauMotDePasse')) {
+          <span class="message-champ">Au moins 8 caractères, dont une lettre et un chiffre.</span>
+        } @else {
+          <span id="aide-nouveau" class="aide-champ">Au moins 8 caractères, dont une lettre et un chiffre.</span>
+        }
+      </div>
+
+      <div class="champ">
+        <label for="confirmation">Confirmation</label>
+        <div class="saisie" [class.invalide]="invalide('confirmation')">
+          <input id="confirmation" [type]="visible() ? 'text' : 'password'" formControlName="confirmation" autocomplete="new-password" />
+        </div>
+        @if (invalide('confirmation')) {
+          <span class="message-champ">Les deux mots de passe ne sont pas identiques.</span>
+        }
+      </div>
+
+      <button type="submit" class="btn btn-primaire" [disabled]="envoiEnCours()">
+        @if (envoiEnCours()) {
+          <lucide-icon class="tourne" [img]="icones.LoaderCircle" [size]="18" /> Enregistrement…
+        } @else {
+          Enregistrer le nouveau mot de passe
+        }
+      </button>
+    </form>
+  </section>
+
+  <aside class="conseil apparition">
+    <lucide-icon [img]="icones.ShieldCheck" [size]="26" />
+    <h2>Un bon mot de passe</h2>
+    <ul>
+      <li>une phrase facile à retenir pour vous, difficile à deviner pour les autres ;</li>
+      <li>différent de celui de vos autres comptes ;</li>
+      <li>jamais communiqué, même à l'administration.</li>
+    </ul>
+  </aside>
+</div>
