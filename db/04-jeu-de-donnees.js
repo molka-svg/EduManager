@@ -197,7 +197,9 @@ if (db.formations.countDocuments() > 0) {
         : null;
       inscriptions.push({
         etudiantId: e._id, formationId: f._id,
-        dateInscription: new Date(Math.min(f.dateDebut.getTime() - entre(3, 45) * JOUR, maintenant.getTime())),
+        // Inscription 1 à 3 mois avant le début, jamais dans le futur
+        dateInscription: new Date(Math.min(f.dateDebut.getTime() - entre(10, 90) * JOUR,
+                                            maintenant.getTime() - entre(0, 25) * JOUR)),
         statut: "ACTIVE", notes, moyenne,
       });
     });
