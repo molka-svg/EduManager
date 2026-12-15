@@ -26,6 +26,7 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.web.cors.CorsConfiguration;
@@ -34,6 +35,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 
+import edumanager.backend.repository.UtilisateurRepository;
+import edumanager.backend.security.CompteActifFilter;
 import edumanager.backend.security.JwtService;
 
 /**
@@ -48,7 +51,7 @@ import edumanager.backend.security.JwtService;
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain filtreSecurite(HttpSecurity http) throws Exception {
+    SecurityFilterChain filtreSecurite(HttpSecurity http, UtilisateurRepository utilisateurs) throws Exception {
         http
             // CSRF inutile : pas de cookie de session, le jeton est envoyé dans l'en-tête Authorization
             .csrf(csrf -> csrf.disable())
@@ -65,6 +68,8 @@ public class SecurityConfig {
             .oauth2ResourceServer(rs -> rs
                 .jwt(jwt -> jwt.jwtAuthenticationConverter(convertisseurRoles()))
                 .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+            // Puis vérifie que le compte est toujours actif (désactivation immédiate)
+            .addFilterAfter(new CompteActifFilter(utilisateurs), BearerTokenAuthenticationFilter.class)
             .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)));
         return http.build();
     }
