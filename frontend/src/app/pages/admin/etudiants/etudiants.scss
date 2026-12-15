@@ -1,0 +1,30 @@
+/* Styles propres à la liste des étudiants. Le reste vient de styles/_gestion.scss. */
+:host { display: block; }
+
+.tableau { --colonnes: minmax(0, 2.6fr) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, .9fr) auto; }
+
+/* Répartition par niveau */
+.niveaux {
+  display: flex; align-items: center; gap: .5rem; flex-wrap: wrap;
+  margin: -.25rem 0 1.25rem;
+}
+.titre-niveaux { font-size: .8rem; font-weight: 700; color: var(--texte-pale); margin-right: .25rem; }
+.puce {
+  display: inline-flex; align-items: center; gap: .45rem;
+  min-height: 36px; padding: .3rem .5rem .3rem .8rem; cursor: pointer;
+  font: 600 .85rem var(--police-texte); color: var(--violet-800);
+  background: var(--surface); border: 1.5px solid var(--bordure); border-radius: 999px;
+  transition: border-color var(--transition), background var(--transition);
+}
+.puce .nombre {
+  min-width: 1.6rem; padding: .05rem .4rem; border-radius: 999px; text-align: center;
+  background: var(--violet-50); color: var(--violet-600); font-size: .78rem;
+}
+.puce:hover { border-color: var(--violet-200); }
+.puce.active { border-color: var(--violet-500); background: var(--violet-600); color: #fff; }
+.puce.active .nombre { background: rgba(255, 255, 255, .2); color: #fff; }
+
+.etiquette-inscription { font-weight: 500; color: var(--texte-doux); }
+
+.confirmation ul { margin: 0 0 1rem; padding-left: 1.2rem; }
+.confirmation p { margin-bottom: .6rem; }
