@@ -1,4 +1,4 @@
-<section class="page apparition">
+<section class="gestion apparition">
   <!-- En-tête -->
   <header class="entete">
     <div>
@@ -18,16 +18,16 @@
     <button type="button" class="pastille" [class.active]="!f.role && !f.actif" (click)="filtreRapide('', '')">
       <span class="valeur">{{ r?.total ?? '–' }}</span><span class="libelle">Tous les comptes</span>
     </button>
-    <button type="button" class="pastille etudiant" [class.active]="f.role === 'ETUDIANT' && !f.actif" (click)="filtreRapide('ETUDIANT', '')">
+    <button type="button" class="pastille" [class.active]="f.role === 'ETUDIANT' && !f.actif" (click)="filtreRapide('ETUDIANT', '')">
       <span class="valeur">{{ r?.etudiants ?? '–' }}</span><span class="libelle">Étudiants</span>
     </button>
-    <button type="button" class="pastille formateur" [class.active]="f.role === 'FORMATEUR' && !f.actif" (click)="filtreRapide('FORMATEUR', '')">
+    <button type="button" class="pastille peche" [class.active]="f.role === 'FORMATEUR' && !f.actif" (click)="filtreRapide('FORMATEUR', '')">
       <span class="valeur">{{ r?.formateurs ?? '–' }}</span><span class="libelle">Formateurs</span>
     </button>
-    <button type="button" class="pastille admin" [class.active]="f.role === 'ADMIN' && !f.actif" (click)="filtreRapide('ADMIN', '')">
+    <button type="button" class="pastille sombre" [class.active]="f.role === 'ADMIN' && !f.actif" (click)="filtreRapide('ADMIN', '')">
       <span class="valeur">{{ r?.administrateurs ?? '–' }}</span><span class="libelle">Administrateurs</span>
     </button>
-    <button type="button" class="pastille inactif" [class.active]="!f.role && f.actif === 'false'" (click)="filtreRapide('', 'false')">
+    <button type="button" class="pastille gris" [class.active]="!f.role && f.actif === 'false'" (click)="filtreRapide('', 'false')">
       <span class="valeur">{{ r?.inactifs ?? '–' }}</span><span class="libelle">Désactivés</span>
     </button>
   </div>
@@ -91,17 +91,17 @@
           <ul role="list">
             @for (compte of p.contenu; track compte.id) {
               <li class="ligne" [class.desactive]="!compte.actif">
-                <div class="utilisateur">
+                <div class="personne attenuable">
                   <span class="avatar" [attr.data-role]="compte.role" aria-hidden="true">{{ initiales(compte) }}</span>
                   <div class="identite">
                     <strong>
                       {{ nomComplet(compte) }}
                       @if (estMoi(compte)) { <span class="vous">vous</span> }
                     </strong>
-                    <span class="email">{{ compte.email }}</span>
+                    <span class="secondaire">{{ compte.email }}</span>
                   </div>
                 </div>
-                <div class="role">
+                <div class="colonne attenuable">
                   <span class="badge" [attr.data-role]="compte.role">{{ libelleRole[compte.role] }}</span>
                   <span class="detail">{{ detail(compte) }}</span>
                 </div>

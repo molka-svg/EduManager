@@ -1,0 +1,140 @@
+<section class="fiche apparition">
+  <a class="retour" routerLink="/admin/etudiants">
+    <lucide-icon [img]="icones.ArrowLeft" [size]="16" /> Tous les étudiants
+  </a>
+
+  @if (introuvable()) {
+    <div class="carte etat">
+      <lucide-icon [img]="icones.CircleAlert" [size]="32" />
+      <p>Cet étudiant n'existe pas, ou a été supprimé.</p>
+      <a class="btn btn-secondaire" routerLink="/admin/etudiants">Retour à la liste</a>
+    </div>
+  } @else if (erreur(); as message) {
+    <div class="carte etat">
+      <lucide-icon [img]="icones.CircleAlert" [size]="32" />
+      <p>{{ message }}</p>
+      <button type="button" class="btn btn-secondaire" (click)="charger()">
+        <lucide-icon [img]="icones.RefreshCw" [size]="16" /> Réessayer
+      </button>
+    </div>
+  } @else if (fiche(); as f) {
+    @let e = f.etudiant;
+
+    <!-- Identité -->
+    <header class="carte identite-fiche">
+      <span class="avatar grand" aria-hidden="true">{{ initiales() }}</span>
+      <div class="infos">
+        <p class="surtitre">Fiche étudiant</p>
+        <h1>{{ e.prenom }} {{ e.nom }}</h1>
+        <p class="email">{{ e.email }}</p>
+        <div class="etiquettes">
+          <span class="badge">Niveau {{ e.niveau }}</span>
+          <span class="statut" [class.inactif]="e.statut === 'INACTIF'">
+            <span class="point" aria-hidden="true"></span>{{ e.statut === 'ACTIF' ? 'Actif' : 'Inactif' }}
+          </span>
+          <span class="detail-fiche">Ajouté le {{ e.dateCreation | date: 'd MMMM y' }}</span>
+        </div>
+        <p class="compte">
+          <lucide-icon [img]="icones.KeyRound" [size]="15" />
+          @if (f.compteId) {
+            Compte de connexion {{ f.compteActif ? 'actif' : 'désactivé' }}
+          } @else {
+            Aucun compte de connexion
+          }
+        </p>
+      </div>
+      <div class="boutons-fiche">
+        <button type="button" class="btn btn-secondaire" (click)="fenetre.set('modification')">
+          <lucide-icon [img]="icones.Pencil" [size]="16" /> Modifier
+        </button>
+        <button type="button" class="btn btn-fantome danger" (click)="ouvrirSuppression()">
+          <lucide-icon [img]="icones.Trash2" [size]="16" /> Supprimer
+        </button>
+      </div>
+    </header>
+
+    <!-- Chiffres clés -->
+    <div class="chiffres">
+      <div class="carte chiffre">
+        <span class="valeur">{{ actives() }}</span>
+        <span class="libelle">Formation{{ actives() > 1 ? 's' : '' }} en cours</span>
+      </div>
+      <div class="carte chiffre">
+        <span class="valeur">{{ annulees() }}</span>
+        <span class="libelle">Inscription{{ annulees() > 1 ? 's' : '' }} annulée{{ annulees() > 1 ? 's' : '' }}</span>
+      </div>
+      <div class="carte chiffre" [class.valide]="f.moyenneGenerale !== null && f.moyenneGenerale >= 10"
+           [class.non-valide]="f.moyenneGenerale !== null && f.moyenneGenerale < 10">
+        <span class="valeur">{{ f.moyenneGenerale === null ? '–' : (f.moyenneGenerale | number: '1.2-2') }}<small>/20</small></span>
+        <span class="libelle">Moyenne générale</span>
+      </div>
+    </div>
+
+    <!-- Inscriptions -->
+    <section class="carte liste-fiche" aria-labelledby="titre-inscriptions">
+      <h2 id="titre-inscriptions">Inscriptions</h2>
+      @if (f.inscriptions.length === 0) {
+        <div class="etat petit">
+          <lucide-icon [img]="icones.BookOpen" [size]="28" />
+          <p>Aucune inscription pour le moment.</p>
+        </div>
+      } @else {
+        <div class="table-defilante">
+          <table>
+            <thead>
+              <tr><th scope="col">Formation</th><th scope="col">Dates</th><th scope="col">Inscrit le</th>
+                  <th scope="col">Statut</th><th scope="col" class="nombre">Moyenne</th></tr>
+            </thead>
+            <tbody>
+              @for (i of f.inscriptions; track i.id) {
+                <tr [class.annulee]="i.statut === 'ANNULEE'">
+                  <td><strong>{{ i.formationTitre }}</strong><span class="sous">{{ i.categorie }}</span></td>
+                  <td class="sans-coupure">{{ i.dateDebut | date: 'd MMM' }} → {{ i.dateFin | date: 'd MMM y' }}</td>
+                  <td class="sans-coupure">{{ i.dateInscription | date: 'd MMM y' }}</td>
+                  <td><span class="badge" [class.vert]="i.statut === 'ACTIVE'" [class.gris]="i.statut === 'ANNULEE'">
+                    {{ i.statut === 'ACTIVE' ? 'Active' : 'Annulée' }}</span></td>
+                  <td class="nombre">
+                    @if (i.moyenne === null) { <span class="sous">Pas encore noté</span> }
+                    @else { <strong [class.rouge]="i.moyenne < 10">{{ i.moyenne | number: '1.2-2' }}</strong> }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <!-- Fenêtres -->
+    <app-modale [ouverte]="fenetre() === 'modification'" [large]="true" titre="Modifier l'étudiant" (fermer)="fermer()">
+      @if (fenetre() === 'modification') {
+        <app-formulaire-etudiant [etudiant]="e" (enregistre)="apresModification($event)" (annule)="fermer()" />
+      }
+    </app-modale>
+
+    <app-modale [ouverte]="fenetre() === 'suppression'" titre="Supprimer cet étudiant ?" (fermer)="fermer()">
+      @if (fenetre() === 'suppression') {
+        <div class="confirmation">
+          <span class="icone-danger" aria-hidden="true"><lucide-icon [img]="icones.Trash2" [size]="24" /></span>
+          <p class="texte-fenetre">
+            <strong>{{ e.prenom }} {{ e.nom }}</strong> sera supprimé(e) définitivement, avec son compte,
+            ses {{ f.inscriptions.length }} inscription{{ f.inscriptions.length > 1 ? 's' : '' }} et ses notes.
+            Les places occupées seront libérées. Cette action est irréversible.
+          </p>
+        </div>
+        @if (erreurSuppression(); as m) {
+          <div class="alerte alerte-erreur" role="alert"><lucide-icon [img]="icones.CircleAlert" [size]="18" /> {{ m }}</div>
+        }
+        <div class="boutons">
+          <button type="button" class="btn btn-fantome" (click)="fermer()" [disabled]="suppressionEnCours()">Annuler</button>
+          <button type="button" class="btn btn-danger" (click)="confirmerSuppression()" [disabled]="suppressionEnCours()">
+            @if (suppressionEnCours()) { <lucide-icon class="tourne" [img]="icones.LoaderCircle" [size]="18" /> }
+            Supprimer définitivement
+          </button>
+        </div>
+      }
+    </app-modale>
+  } @else {
+    <div class="carte squelette-fiche" aria-busy="true" aria-label="Chargement de la fiche"></div>
+  }
+</section>

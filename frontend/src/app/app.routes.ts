@@ -12,6 +12,24 @@ const pageInfo = () => import('./pages/page-info/page-info').then((m) => m.PageI
 /** Pages déjà développées, par lien du menu. Les autres affichent "bientôt disponible". */
 const PAGES: Record<string, Route['loadComponent']> = {
   '/admin/comptes': () => import('./pages/admin/comptes/comptes').then((m) => m.Comptes),
+  '/admin/etudiants': () => import('./pages/admin/etudiants/etudiants').then((m) => m.Etudiants),
+  '/admin/formateurs': () => import('./pages/admin/formateurs/formateurs').then((m) => m.Formateurs),
+};
+
+/** Pages de détail (hors menu) de chaque espace. */
+const PAGES_DETAIL: Partial<Record<Role, Routes>> = {
+  ADMIN: [
+    {
+      path: 'etudiants/:id',
+      title: 'Fiche étudiant · EduManager',
+      loadComponent: () => import('./pages/admin/etudiants/fiche-etudiant').then((m) => m.FicheEtudiant),
+    },
+    {
+      path: 'formateurs/:id',
+      title: 'Fiche formateur · EduManager',
+      loadComponent: () => import('./pages/admin/formateurs/fiche-formateur').then((m) => m.FicheFormateur),
+    },
+  ],
 };
 
 /**
@@ -30,7 +48,11 @@ function espace(role: Role, chemin: string): Routes {
       path: chemin,
       canActivate: [roleGuard],
       data: { roles: [role] },
-      children: [{ path: '', title: 'Tableau de bord · EduManager', loadComponent: accueil }, ...pagesAVenir],
+      children: [
+        { path: '', title: 'Tableau de bord · EduManager', loadComponent: accueil },
+        ...pagesAVenir,
+        ...(PAGES_DETAIL[role] ?? []),
+      ],
     },
   ];
 }

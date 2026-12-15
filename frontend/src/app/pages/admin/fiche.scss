@@ -1,0 +1,101 @@
+/* Fiches détaillées (étudiant et formateur partagent ce fichier). */
+:host { display: block; }
+
+/* minmax(0, 1fr) : la colonne peut rétrécir, le tableau défile au lieu d'élargir la page */
+.fiche { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+
+.retour {
+  display: inline-flex; align-items: center; gap: .4rem; justify-self: start;
+  font-weight: 600; font-size: .9rem; color: var(--violet-600);
+}
+
+/* ---------- Identité ---------- */
+.identite-fiche {
+  display: flex; align-items: flex-start; gap: 1.5rem; flex-wrap: wrap;
+  padding: 1.75rem;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(160, 126, 240, .18), transparent 45%),
+    var(--surface);
+}
+.infos { flex: 1 1 320px; min-width: 0; }
+.surtitre {
+  margin: 0 0 .25rem; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--violet-500);
+}
+h1 { margin-bottom: .15rem; }
+.email { margin: 0 0 .75rem; color: var(--texte-doux); word-break: break-all; }
+.etiquettes { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.detail-fiche { font-size: .85rem; color: var(--texte-pale); }
+.compte {
+  display: flex; align-items: center; gap: .4rem;
+  margin: .75rem 0 0; font-size: .85rem; color: var(--texte-doux);
+}
+.boutons-fiche { display: flex; gap: .5rem; flex-wrap: wrap; }
+.btn.danger { color: var(--erreur-600); }
+.btn.danger:hover:not(:disabled) { background: var(--erreur-100); color: var(--erreur-600); }
+.btn:disabled { pointer-events: auto; }
+
+/* ---------- Chiffres clés ---------- */
+.chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; }
+.chiffre { display: flex; flex-direction: column; gap: .15rem; padding: 1.1rem 1.25rem; }
+.chiffre .valeur { font: 600 2rem/1.1 var(--police-titre); color: var(--violet-950); }
+.chiffre .valeur small { font-size: .9rem; color: var(--texte-pale); margin-left: .15rem; }
+.chiffre .libelle { font-size: .85rem; font-weight: 600; color: var(--texte-doux); }
+.chiffre.valide { border-color: var(--succes-100); background: linear-gradient(180deg, var(--succes-100), var(--surface) 70%); }
+.chiffre.valide .valeur { color: var(--succes-600); }
+.chiffre.non-valide { border-color: var(--erreur-100); background: linear-gradient(180deg, var(--erreur-100), var(--surface) 70%); }
+.chiffre.non-valide .valeur { color: var(--erreur-600); }
+
+/* ---------- Tableau ---------- */
+.liste-fiche { padding: 1.25rem 0 .5rem; }
+.liste-fiche h2 { padding: 0 1.5rem; margin-bottom: .75rem; }
+.table-defilante { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+th {
+  text-align: left; padding: .6rem 1.5rem; white-space: nowrap;
+  font-size: .75rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--texte-pale);
+  background: var(--fond); border-block: 1px solid var(--bordure);
+}
+td { padding: .85rem 1.5rem; border-bottom: 1px solid var(--bordure); vertical-align: middle; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: var(--violet-50); }
+tr.annulee td { color: var(--texte-pale); }
+.nombre { text-align: right; white-space: nowrap; }
+.sans-coupure { white-space: nowrap; }
+.sous { display: block; font-size: .8rem; color: var(--texte-pale); font-weight: 500; }
+td .sous:only-child { display: inline; }
+.rouge { color: var(--erreur-600); }
+
+/* Remplissage d'une formation (fiche formateur) */
+.remplissage { display: flex; align-items: center; gap: .6rem; min-width: 150px; }
+.jauge { flex: 1; height: 8px; border-radius: 999px; background: var(--violet-100); overflow: hidden; }
+.jauge span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--violet-500), var(--violet-400)); }
+.jauge.pleine span { background: linear-gradient(90deg, var(--peche-500), var(--miel-400)); }
+
+/* ---------- États ---------- */
+.etat {
+  display: flex; flex-direction: column; align-items: center; gap: .75rem;
+  padding: 3rem 1.5rem; text-align: center; color: var(--texte-doux);
+}
+.etat.petit { padding: 2rem 1.5rem 2.5rem; }
+.etat lucide-icon { color: var(--violet-400); }
+.etat p { margin: 0; }
+.squelette-fiche {
+  height: 220px;
+  background: linear-gradient(90deg, var(--violet-50), var(--violet-100), var(--violet-50));
+  background-size: 200% 100%; animation: reflet 1.4s ease-in-out infinite;
+}
+
+.confirmation p { margin: 0 0 1rem; }
+
+@media (max-width: 760px) {
+  .identite-fiche { padding: 1.25rem; gap: 1rem; }
+  .boutons-fiche { width: 100%; }
+  .boutons-fiche .btn { flex: 1; }
+  th, td { padding-inline: 1rem; }
+  .chiffres { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+  .chiffre { padding: .8rem .85rem; }
+  .chiffre .valeur { font-size: 1.5rem; }
+  .chiffre .libelle { font-size: .75rem; line-height: 1.3; }
+  .liste-fiche h2 { padding: 0 1rem; }
+}

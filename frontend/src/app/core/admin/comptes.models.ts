@@ -1,7 +1,8 @@
 import { Role } from '../auth/auth.models';
+import { Niveau } from './commun.models';
 
-export type Niveau = 'L1' | 'L2' | 'L3' | 'M1' | 'M2';
-export const NIVEAUX: Niveau[] = ['L1', 'L2', 'L3', 'M1', 'M2'];
+export { NIVEAUX } from './commun.models';
+export type { Niveau, PageReponse } from './commun.models';
 
 /** Un compte tel que renvoyé par GET /api/admin/comptes (CompteResume côté backend). */
 export interface Compte {
@@ -16,14 +17,6 @@ export interface Compte {
   niveau: Niveau | null;
   specialite: string | null;
   connexionGoogle: boolean;
-}
-
-export interface PageReponse<T> {
-  contenu: T[];
-  page: number;
-  taille: number;
-  total: number;
-  totalPages: number;
 }
 
 export interface ResumeComptes {
