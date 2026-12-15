@@ -1,12 +1,14 @@
-import { Component, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+
+import { Notifications } from './shared/notifications/notifications';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
-  templateUrl: './app.html',
-  styleUrl: './app.scss'
+  imports: [RouterOutlet, Notifications],
+  template: `
+    <router-outlet />
+    <app-notifications />
+  `,
 })
-export class App {
-  protected readonly title = signal('frontend');
-}
+export class App {}

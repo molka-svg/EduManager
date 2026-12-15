@@ -1,3 +1,69 @@
+import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 
-export const routes: Routes = [];
+import { authGuard, inviteGuard, roleGuard } from './core/auth/auth.guards';
+import { Role } from './core/auth/auth.models';
+import { AuthService } from './core/auth/auth.service';
+import { MENU_PAR_ROLE } from './layout/menu';
+
+const accueil = () => import('./pages/accueil/accueil').then((m) => m.Accueil);
+const pageInfo = () => import('./pages/page-info/page-info').then((m) => m.PageInfo);
+
+/**
+ * Espace d'un rôle : son tableau de bord, puis une page "bientôt disponible"
+ * pour chaque entrée de menu pas encore développée.
+ */
+function espace(role: Role, chemin: string): Routes {
+  const pagesAVenir = MENU_PAR_ROLE[role].slice(1).map((entree) => ({
+    path: entree.lien.split('/').pop()!,
+    title: `${entree.libelle} · EduManager`,
+    loadComponent: pageInfo,
+    data: { type: 'construction', rubrique: entree.libelle },
+  }));
+  return [
+    {
+      path: chemin,
+      canActivate: [roleGuard],
+      data: { roles: [role] },
+      children: [{ path: '', title: 'Tableau de bord · EduManager', loadComponent: accueil }, ...pagesAVenir],
+    },
+  ];
+}
+
+export const routes: Routes = [
+  {
+    path: 'connexion',
+    title: 'Connexion · EduManager',
+    canActivate: [inviteGuard],
+    loadComponent: () => import('./pages/connexion/connexion').then((m) => m.Connexion),
+  },
+  {
+    path: '',
+    canActivate: [authGuard],
+    loadComponent: () => import('./layout/shell/shell').then((m) => m.Shell),
+    children: [
+      // "/" : redirige vers le tableau de bord du rôle connecté
+      { path: '', pathMatch: 'full', redirectTo: () => inject(AuthService).accueil() },
+      ...espace('ADMIN', 'admin'),
+      ...espace('FORMATEUR', 'formateur'),
+      ...espace('ETUDIANT', 'etudiant'),
+      {
+        path: 'mot-de-passe',
+        title: 'Mon mot de passe · EduManager',
+        loadComponent: () => import('./pages/mot-de-passe/mot-de-passe').then((m) => m.MotDePasse),
+      },
+      {
+        path: 'acces-refuse',
+        title: 'Accès refusé · EduManager',
+        loadComponent: pageInfo,
+        data: { type: 'acces-refuse' },
+      },
+    ],
+  },
+  {
+    path: '**',
+    title: 'Page introuvable · EduManager',
+    loadComponent: pageInfo,
+    data: { type: 'introuvable' },
+  },
+];
