@@ -1,0 +1,24 @@
+.entete { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.75rem; }
+.entete h1 { margin: 0; }
+.entete p { margin: .2rem 0 0; color: var(--texte-doux); }
+.icone-titre {
+  flex: none; display: grid; place-items: center;
+  width: 52px; height: 52px; border-radius: 16px;
+  color: #fff; background: linear-gradient(135deg, var(--violet-600), var(--violet-400));
+  box-shadow: var(--ombre-m);
+}
+
+.grille { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.carte { max-width: 560px; }
+
+.conseil {
+  padding: 1.5rem; border-radius: var(--rayon-l);
+  background: var(--violet-50); border: 1px solid var(--violet-100);
+  color: var(--violet-800);
+}
+.conseil h2 { margin: .6rem 0 .5rem; font-size: 1.1rem; }
+.conseil ul { margin: 0; padding-left: 1.1rem; display: grid; gap: .35rem; font-size: .9rem; }
+
+@media (max-width: 860px) {
+  .grille { grid-template-columns: 1fr; }
+}

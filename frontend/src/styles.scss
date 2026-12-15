@@ -1,1 +1,237 @@
-/* You can add global styles to this file, and also import other style files */
+/* =====================================================================
+   EduManager - design system
+   Violet chaleureux, formes douces, typographie humaine.
+   ===================================================================== */
+
+:root {
+  /* Violets */
+  --violet-950: #1c0f38;
+  --violet-900: #2a1650;
+  --violet-800: #3a1f6b;
+  --violet-700: #4c2a85;
+  --violet-600: #6338b8;
+  --violet-500: #7c4ddb;
+  --violet-400: #a07ef0;
+  --violet-200: #d9cbfa;
+  --violet-100: #ede5fd;
+  --violet-50:  #f7f3fe;
+
+  /* Touche chaleureuse */
+  --peche-500: #ff9a76;
+  --peche-100: #ffe9e0;
+  --miel-400:  #ffc65c;
+
+  /* Neutres légèrement teintés de violet */
+  --fond:        #faf8fd;
+  --surface:     #ffffff;
+  --bordure:     #e8e2f2;
+  --texte:       #1f1a2e;
+  --texte-doux:  #615a75;
+  --texte-pale:  #8f88a3;
+
+  /* États */
+  --succes-600: #1f8a5b;
+  --succes-100: #dff5ea;
+  --erreur-600: #c2410c;
+  --erreur-100: #fde8df;
+  --info-100:   #e6edff;
+
+  /* Formes */
+  --rayon-s: 10px;
+  --rayon-m: 14px;
+  --rayon-l: 22px;
+  --rayon-xl: 32px;
+  --ombre-s: 0 1px 2px rgba(42, 22, 80, .06), 0 1px 3px rgba(42, 22, 80, .05);
+  --ombre-m: 0 8px 24px -8px rgba(76, 42, 133, .18);
+  --ombre-l: 0 24px 60px -20px rgba(76, 42, 133, .35);
+
+  --police-titre: 'Fraunces', Georgia, serif;
+  --police-texte: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --transition: 180ms cubic-bezier(.4, 0, .2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--police-texte);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--texte);
+  background: var(--fond);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: var(--police-titre);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.01em;
+  margin: 0 0 .4em;
+  color: var(--violet-950);
+}
+h1 { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem); }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.1rem; }
+p  { margin: 0 0 1em; }
+
+a { color: var(--violet-600); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+lucide-icon { display: inline-flex; flex: none; }
+
+:focus-visible {
+  outline: 3px solid var(--violet-400);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* ---------------------------------------------------------------------
+   Boutons
+   --------------------------------------------------------------------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 44px;
+  padding: .65rem 1.25rem;
+  border: 1px solid transparent;
+  border-radius: var(--rayon-m);
+  font: 600 .95rem/1 var(--police-texte);
+  cursor: pointer;
+  transition: background var(--transition), box-shadow var(--transition), transform var(--transition), color var(--transition);
+  text-decoration: none !important;
+}
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: .6; cursor: not-allowed; }
+
+.btn-primaire {
+  color: #fff;
+  background: linear-gradient(135deg, var(--violet-600), var(--violet-500));
+  box-shadow: 0 6px 18px -6px rgba(99, 56, 184, .55);
+}
+.btn-primaire:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--violet-700), var(--violet-600));
+  box-shadow: 0 10px 24px -8px rgba(99, 56, 184, .65);
+}
+
+.btn-secondaire {
+  color: var(--violet-700);
+  background: var(--violet-50);
+  border-color: var(--violet-200);
+}
+.btn-secondaire:hover:not(:disabled) { background: var(--violet-100); }
+
+.btn-fantome {
+  color: var(--texte-doux);
+  background: transparent;
+}
+.btn-fantome:hover:not(:disabled) { background: var(--violet-50); color: var(--violet-700); }
+
+.btn-bloc { width: 100%; }
+
+/* ---------------------------------------------------------------------
+   Formulaires
+   --------------------------------------------------------------------- */
+.champ { display: flex; flex-direction: column; gap: .4rem; margin-bottom: 1.1rem; }
+
+.champ label {
+  font-weight: 600;
+  font-size: .88rem;
+  color: var(--texte);
+}
+
+.saisie {
+  position: relative;
+  display: flex; align-items: center;
+}
+.saisie > .icone-gauche {
+  position: absolute; left: .9rem;
+  color: var(--texte-pale);
+  pointer-events: none;
+}
+.saisie input {
+  width: 100%;
+  min-height: 48px;
+  padding: .7rem 1rem;
+  font: 500 .95rem var(--police-texte);
+  color: var(--texte);
+  background: var(--surface);
+  border: 1.5px solid var(--bordure);
+  border-radius: var(--rayon-m);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+.saisie > .icone-gauche + input { padding-left: 2.75rem; }
+.saisie input::placeholder { color: var(--texte-pale); font-weight: 400; }
+.saisie input:hover { border-color: var(--violet-200); }
+.saisie input:focus {
+  outline: none;
+  border-color: var(--violet-500);
+  box-shadow: 0 0 0 4px rgba(124, 77, 219, .15);
+}
+.saisie.invalide input { border-color: var(--erreur-600); }
+.saisie.invalide input:focus { box-shadow: 0 0 0 4px rgba(194, 65, 12, .12); }
+
+.saisie .bouton-oeil {
+  position: absolute; right: .35rem;
+  display: grid; place-items: center;
+  width: 40px; height: 40px;
+  border: 0; border-radius: var(--rayon-s);
+  background: transparent; color: var(--texte-pale);
+  cursor: pointer;
+}
+.saisie .bouton-oeil:hover { color: var(--violet-600); background: var(--violet-50); }
+
+.message-champ {
+  font-size: .82rem;
+  color: var(--erreur-600);
+  display: flex; align-items: center; gap: .35rem;
+}
+.aide-champ { font-size: .82rem; color: var(--texte-pale); }
+
+/* ---------------------------------------------------------------------
+   Alertes
+   --------------------------------------------------------------------- */
+.alerte {
+  display: flex; gap: .75rem; align-items: flex-start;
+  padding: .85rem 1rem;
+  border-radius: var(--rayon-m);
+  font-size: .9rem;
+  margin-bottom: 1.1rem;
+}
+.alerte-erreur { background: var(--erreur-100); color: #7c2d12; }
+.alerte-succes { background: var(--succes-100); color: #14532d; }
+.alerte-info   { background: var(--violet-50); color: var(--violet-800); }
+
+/* ---------------------------------------------------------------------
+   Cartes
+   --------------------------------------------------------------------- */
+.carte {
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-l);
+  padding: 1.5rem;
+  box-shadow: var(--ombre-s);
+}
+
+/* ---------------------------------------------------------------------
+   Animations
+   --------------------------------------------------------------------- */
+@keyframes apparition {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+.apparition { animation: apparition .45s cubic-bezier(.2, .7, .2, 1) both; }
+
+@keyframes rotation { to { transform: rotate(360deg); } }
+.tourne { animation: rotation .9s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

@@ -1,0 +1,62 @@
+<div class="cadre" [class.menu-ouvert]="menuOuvert()">
+  <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+
+  <!-- Menu latéral -->
+  <aside class="barre-laterale" aria-label="Navigation principale">
+    <div class="entete-laterale">
+      <app-logo [clair]="true" />
+      <button type="button" class="fermer-menu" (click)="menuOuvert.set(false)" aria-label="Fermer le menu">
+        <lucide-icon [img]="icones.X" [size]="20" />
+      </button>
+    </div>
+
+    <p class="espace">{{ libelleRole() }}</p>
+
+    <nav>
+      <ul>
+        @for (entree of menu(); track entree.lien; let premier = $first) {
+          <li>
+            <a [routerLink]="entree.lien" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: premier }">
+              <lucide-icon [img]="entree.icone" [size]="19" />
+              <span>{{ entree.libelle }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <div class="pied-lateral">
+      <a routerLink="/mot-de-passe" routerLinkActive="actif" class="lien-secondaire">
+        <lucide-icon [img]="icones.KeyRound" [size]="18" />
+        <span>Mon mot de passe</span>
+      </a>
+      <div class="profil">
+        <span class="avatar" aria-hidden="true">{{ initiales() }}</span>
+        <span class="identite">
+          <strong>{{ nomComplet() }}</strong>
+          <small>{{ utilisateur()?.email }}</small>
+        </span>
+        <button type="button" class="bouton-sortie" (click)="deconnecter()" aria-label="Se déconnecter" title="Se déconnecter">
+          <lucide-icon [img]="icones.LogOut" [size]="18" />
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="voile" (click)="menuOuvert.set(false)" aria-hidden="true"></div>
+
+  <!-- Contenu -->
+  <div class="principal">
+    <header class="barre-haut">
+      <button type="button" class="ouvrir-menu" (click)="menuOuvert.set(true)" aria-label="Ouvrir le menu">
+        <lucide-icon [img]="icones.Menu" [size]="22" />
+      </button>
+      <app-logo class="logo-haut" />
+      <span class="avatar petit" aria-hidden="true">{{ initiales() }}</span>
+    </header>
+
+    <main id="contenu" class="contenu">
+      <router-outlet />
+    </main>
+  </div>
+</div>

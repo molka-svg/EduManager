@@ -1,0 +1,29 @@
+<section class="bandeau apparition">
+  <div class="texte">
+    <p class="date">{{ aujourdhui | date: 'EEEE d MMMM y' : '' : 'fr' }}</p>
+    <h1>{{ salutation() }} {{ utilisateur()?.prenom }}</h1>
+    <p class="phrase">{{ phrase() }}</p>
+  </div>
+  <div class="illustration" aria-hidden="true">
+    <span class="bulle b1"></span>
+    <span class="bulle b2"></span>
+    <span class="bulle b3"></span>
+  </div>
+</section>
+
+<h2 class="titre-section">Par où commencer ?</h2>
+
+<ul class="raccourcis">
+  @for (r of raccourcis(); track r.lien; let i = $index) {
+    <li class="apparition" [style.animation-delay.ms]="80 + i * 50">
+      <a [routerLink]="r.lien" class="raccourci">
+        <span class="icone"><lucide-icon [img]="r.icone" [size]="22" /></span>
+        <span class="corps">
+          <strong>{{ r.libelle }}</strong>
+          <span>{{ r.description }}</span>
+        </span>
+        <lucide-icon class="fleche" [img]="ArrowRight" [size]="18" />
+      </a>
+    </li>
+  }
+</ul>

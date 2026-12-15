@@ -1,0 +1,123 @@
+:host { display: block; }
+
+.cadre {
+  --largeur-menu: 272px;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: var(--largeur-menu) minmax(0, 1fr);
+}
+
+.lien-evitement {
+  position: absolute; left: -999px; top: .5rem; z-index: 100;
+  padding: .5rem 1rem; border-radius: var(--rayon-s); background: #fff;
+}
+.lien-evitement:focus { left: .5rem; }
+
+/* ---------- Menu latéral ---------- */
+.barre-laterale {
+  position: sticky; top: 0; height: 100dvh;
+  display: flex; flex-direction: column;
+  padding: 1.4rem 1rem 1rem;
+  color: #fff;
+  background:
+    radial-gradient(90% 35% at 0% 0%, rgba(124, 77, 219, .55), transparent 70%),
+    linear-gradient(180deg, var(--violet-900), var(--violet-950));
+  overflow-y: auto;
+}
+.entete-laterale { display: flex; align-items: center; justify-content: space-between; padding: 0 .5rem; }
+
+.espace {
+  margin: 1.6rem .75rem .6rem;
+  font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--violet-200); opacity: .8;
+}
+
+nav ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .2rem; }
+nav a, .lien-secondaire {
+  display: flex; align-items: center; gap: .8rem;
+  padding: .7rem .8rem;
+  border-radius: var(--rayon-m);
+  color: rgba(255, 255, 255, .78);
+  font-weight: 500;
+  text-decoration: none !important;
+  transition: background var(--transition), color var(--transition);
+}
+nav a:hover, .lien-secondaire:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+nav a.actif, .lien-secondaire.actif {
+  color: var(--violet-950);
+  background: #fff;
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .5);
+}
+nav a.actif lucide-icon { color: var(--violet-600); }
+
+.pied-lateral { margin-top: auto; padding-top: 1rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; }
+
+.profil {
+  display: flex; align-items: center; gap: .7rem;
+  padding: .7rem; border-radius: var(--rayon-m);
+  background: rgba(255, 255, 255, .07);
+  border: 1px solid rgba(255, 255, 255, .1);
+}
+.identite { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.25; }
+.identite strong { font-size: .88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.identite small { font-size: .74rem; color: rgba(255, 255, 255, .6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.avatar {
+  flex: none; display: grid; place-items: center;
+  width: 38px; height: 38px; border-radius: 12px;
+  font-weight: 700; font-size: .85rem; color: var(--violet-950);
+  background: linear-gradient(135deg, var(--miel-400), var(--peche-500));
+}
+.avatar.petit { width: 34px; height: 34px; border-radius: 10px; }
+
+.bouton-sortie, .fermer-menu, .ouvrir-menu {
+  display: grid; place-items: center;
+  width: 38px; height: 38px; border: 0; border-radius: var(--rayon-s);
+  background: transparent; color: inherit; cursor: pointer;
+  transition: background var(--transition);
+}
+.fermer-menu { display: none; }
+.bouton-sortie:hover, .fermer-menu:hover { background: rgba(255, 255, 255, .12); }
+
+/* ---------- Contenu ---------- */
+.principal { min-width: 0; display: flex; flex-direction: column; }
+.barre-haut { display: none; }
+.contenu {
+  flex: 1;
+  width: 100%; max-width: 1200px;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+}
+.voile { display: none; }
+
+/* ---------- Mobile et tablette ---------- */
+@media (max-width: 960px) {
+  .cadre { grid-template-columns: 1fr; }
+
+  .barre-laterale {
+    position: fixed; inset: 0 auto 0 0; z-index: 50;
+    width: min(var(--largeur-menu), 85vw);
+    transform: translateX(-105%);
+    transition: transform 260ms cubic-bezier(.2, .7, .2, 1);
+    box-shadow: var(--ombre-l);
+  }
+  .menu-ouvert .barre-laterale { transform: none; }
+  .fermer-menu { display: grid; }
+
+  .voile {
+    display: block; position: fixed; inset: 0; z-index: 40;
+    background: rgba(28, 15, 56, .45); backdrop-filter: blur(2px);
+    opacity: 0; pointer-events: none; transition: opacity 200ms;
+  }
+  .menu-ouvert .voile { opacity: 1; pointer-events: auto; }
+
+  .barre-haut {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: .6rem 1rem;
+    background: rgba(250, 248, 253, .85); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--bordure);
+  }
+  .ouvrir-menu { color: var(--violet-800); }
+  .ouvrir-menu:hover { background: var(--violet-50); }
+}
