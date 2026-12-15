@@ -1,0 +1,36 @@
+/* Mes inscriptions. Le reste vient de styles/_gestion.scss et de ../_etudiant.scss. */
+@use '../etudiant';
+
+:host { display: block; }
+
+.tableau {
+  --colonnes: minmax(0, 2.4fr) minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(0, .9fr) minmax(0, 1fr);
+}
+.dates { display: flex; flex-direction: column; font-size: .88rem; }
+
+.onglets {
+  display: flex; gap: .25rem; flex-wrap: wrap;
+  padding: .6rem 1rem 0; border-bottom: 1px solid var(--bordure);
+}
+.onglets button {
+  display: inline-flex; align-items: center; gap: .4rem;
+  padding: .7rem .9rem; border: 0; border-bottom: 3px solid transparent; background: none; cursor: pointer;
+  font: 600 .9rem var(--police-texte); color: var(--texte-doux);
+}
+.onglets button:hover { color: var(--violet-700); }
+.onglets button.actif { color: var(--violet-800); border-bottom-color: var(--violet-600); }
+.nombre { padding: 0 .45rem; border-radius: 999px; font-size: .75rem; background: var(--violet-50); }
+
+.titre { font-weight: 650; color: var(--violet-900); }
+.lien-notes { font-weight: 600; font-size: .9rem; white-space: nowrap; }
+.info-action { font-size: .88rem; color: var(--texte-pale); white-space: nowrap; }
+
+.btn-danger-leger {
+  min-height: 36px; padding: .4rem .9rem; font-size: .88rem;
+  color: var(--erreur-600); background: var(--surface); border-color: var(--erreur-600);
+}
+.btn-danger-leger:hover { background: var(--erreur-100); }
+
+@media (max-width: 760px) {
+  .entete .btn { width: 100%; }
+}
