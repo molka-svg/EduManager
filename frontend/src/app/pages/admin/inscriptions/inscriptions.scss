@@ -1,0 +1,40 @@
+/* Styles propres à la liste des inscriptions. Le reste vient de styles/_gestion.scss. */
+:host { display: block; }
+
+.tableau {
+  --colonnes: minmax(0, 2.2fr) minmax(0, 2.4fr) minmax(0, .9fr) minmax(0, .7fr) minmax(0, .8fr) auto;
+}
+
+/* Pastilles d'information (non cliquables) */
+.pastille.info { cursor: default; }
+
+.filtre.formation { flex: 1 1 14rem; max-width: 20rem; }
+
+.lien-formation {
+  padding: 0; border: 0; background: none; cursor: pointer; text-align: left;
+  font: 650 .95rem var(--police-texte); color: var(--violet-800);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%;
+}
+.lien-formation:hover { color: var(--violet-600); text-decoration: underline; }
+
+/* Moyenne : validée à partir de 10 */
+.moyenne { font-weight: 700; font-variant-numeric: tabular-nums; }
+.moyenne.validee { color: var(--succes-600); }
+.moyenne.non-validee { color: var(--erreur-600); }
+.moyenne.sans-note { color: var(--texte-pale); font-weight: 500; }
+
+.action.verrou { opacity: .3; cursor: not-allowed; }
+
+/* Bandeau de la formation filtrée (BF-46) */
+.bandeau-formation {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  margin: 0 0 1rem; padding: .85rem 1rem;
+  background: var(--violet-50); border-radius: var(--rayon-m);
+}
+.bandeau-formation > div:first-child { display: flex; flex-direction: column; min-width: 0; }
+.remplissage-formation { display: flex; align-items: center; gap: .75rem; }
+.jauge { display: block; width: 9rem; height: 8px; border-radius: 999px; background: var(--surface); overflow: hidden; }
+.jauge span { display: block; height: 100%; border-radius: inherit; background: var(--violet-500); }
+.jauge span.pleine { background: var(--violet-800); }
+.chiffres { font-size: .9rem; color: var(--texte-doux); white-space: nowrap; }
+.chiffres strong { color: var(--violet-800); }

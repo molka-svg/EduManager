@@ -1,0 +1,98 @@
+:host { display: block; }
+
+.attenue { opacity: .6; transition: opacity var(--transition); }
+
+/* ---------- Indicateurs clés ---------- */
+.indicateurs {
+  /* 4 effectifs sur la 1re ligne (3 colonnes chacun), 3 moyennes sur la 2e (4 colonnes chacune) */
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: .85rem;
+  margin: 0 0 1.25rem; padding: 0; list-style: none;
+}
+.indicateur {
+  grid-column: span 3;
+  display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: .6rem; row-gap: .15rem;
+  padding: 1rem 1.1rem; background: var(--surface);
+  border: 1px solid var(--bordure); border-radius: var(--rayon-l); box-shadow: var(--ombre-s);
+}
+.indicateur:nth-child(n + 5) { grid-column: span 4; }
+.indicateur .icone {
+  display: grid; place-items: center; width: 2.1rem; height: 2.1rem;
+  border-radius: var(--rayon-s); background: var(--violet-50); color: var(--violet-600);
+}
+.indicateur .libelle { font-size: .85rem; font-weight: 600; color: var(--texte-doux); }
+.indicateur .valeur {
+  grid-column: 1 / -1; margin-top: .35rem;
+  font: 700 1.85rem/1.1 var(--police-titre); color: var(--violet-900); font-variant-numeric: tabular-nums;
+}
+.indicateur .valeur small { font: 600 .9rem var(--police-texte); color: var(--texte-pale); }
+.indicateur .detail { grid-column: 1 / -1; font-size: .8rem; color: var(--texte-pale); }
+
+/* ---------- Grille des graphiques ---------- */
+/* 12 colonnes : courbe (7) + anneau (5), puis les deux Top 5 (6 + 6), puis les barres par formation (12) */
+.grille { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1rem; }
+.graphique.evolution { grid-column: span 7; }
+.graphique.categories { grid-column: span 5; }
+.graphique { grid-column: span 6; display: flex; flex-direction: column; gap: .75rem; padding: 1.25rem 1.35rem; min-width: 0; }
+.graphique.large { grid-column: 1 / -1; }
+.graphique header h2 { margin: 0; font-size: 1.1rem; }
+.graphique .aide { margin: .2rem 0 0; font-size: .85rem; color: var(--texte-pale); }
+.zone { position: relative; min-width: 0; }
+.zone.defilante { max-height: 460px; overflow-y: auto; overscroll-behavior: contain; padding-right: .25rem; }
+
+.legende { display: flex; gap: 1rem; margin: .6rem 0 0; padding: 0; list-style: none; font-size: .82rem; color: var(--texte-doux); }
+.legende li { display: inline-flex; align-items: center; gap: .4rem; }
+.pastille-couleur { display: inline-block; flex: none; width: .75rem; height: .75rem; border-radius: 4px; }
+.pastille-couleur.inscrits { background: var(--violet-600); }
+.pastille-couleur.libres { background: var(--violet-100); border: 1px solid var(--violet-200); }
+
+/* Anneau + légende-tableau */
+.anneau { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); align-items: center; gap: 1rem; flex: 1; }
+.centre {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  pointer-events: none;
+}
+.centre strong { font: 700 1.7rem/1 var(--police-titre); color: var(--violet-900); }
+.centre span { font-size: .78rem; color: var(--texte-pale); }
+.legende-tableau { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.legende-tableau th { display: flex; align-items: center; gap: .5rem; padding: .3rem 0; font-weight: 600; text-align: left; color: var(--texte); }
+.legende-tableau td { padding: .3rem 0 .3rem .5rem; white-space: nowrap; }
+.legende-tableau .part { color: var(--texte-pale); }
+
+/* Classement des étudiants */
+.classement { display: flex; flex-direction: column; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+.classement li { display: flex; align-items: center; gap: .75rem; padding: .45rem .25rem; border-radius: var(--rayon-m); }
+.classement li:hover { background: var(--violet-50); }
+.rang {
+  display: grid; place-items: center; flex: none; width: 1.75rem; height: 1.75rem; border-radius: 50%;
+  font-weight: 700; font-size: .85rem; background: var(--violet-50); color: var(--violet-700);
+}
+.rang.premier { background: var(--miel-400); color: var(--violet-950); }
+.classement .personne { display: flex; align-items: center; gap: .65rem; flex: 1; min-width: 0; color: inherit; text-decoration: none; }
+.classement .identite { display: flex; flex-direction: column; min-width: 0; }
+.classement .secondaire { font-size: .8rem; color: var(--texte-doux); }
+.note { font: 700 1.15rem var(--police-titre); color: var(--violet-900); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.note small { font: 600 .78rem var(--police-texte); color: var(--texte-pale); }
+.vide { margin: 1rem 0; color: var(--texte-pale); }
+
+/* Vue tableau des données (accessibilité) */
+.donnees { margin-top: auto; font-size: .85rem; }
+.donnees summary { cursor: pointer; color: var(--violet-600); font-weight: 600; width: fit-content; }
+.donnees table { width: 100%; margin-top: .5rem; border-collapse: collapse; }
+.donnees th, .donnees td { padding: .3rem .4rem; border-bottom: 1px solid var(--bordure); text-align: left; }
+.nombre { text-align: right !important; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 1100px) {
+  .graphique.evolution, .graphique.categories { grid-column: 1 / -1; }
+}
+@media (max-width: 900px) {
+  .graphique { grid-column: 1 / -1 !important; }
+}
+@media (max-width: 520px) {
+  .indicateurs { gap: .6rem; }
+  .indicateur, .indicateur:nth-child(n + 5) { grid-column: span 6; }
+  .indicateur:last-child { grid-column: 1 / -1; }
+  .indicateur { padding: .8rem; }
+  .indicateur .valeur { font-size: 1.5rem; }
+  .anneau { grid-template-columns: minmax(0, 1fr); }
+  .graphique { padding: 1rem; }
+}

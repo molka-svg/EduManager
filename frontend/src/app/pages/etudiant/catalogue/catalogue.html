@@ -1,0 +1,147 @@
+<section class="gestion apparition">
+  <header class="entete">
+    <div>
+      <p class="surtitre">Espace étudiant</p>
+      <h1>Catalogue des formations</h1>
+      <p class="sous-titre">Trouvez la formation qui vous correspond et inscrivez-vous en un clic.</p>
+    </div>
+  </header>
+
+  @let f = filtres();
+  <div class="carte liste">
+    <div class="outils">
+      <label class="recherche saisie">
+        <span class="sr-only">Rechercher une formation</span>
+        <lucide-icon class="icone-gauche" [img]="icones.Search" [size]="18" />
+        <input type="search" placeholder="Rechercher une formation…" [value]="f.recherche"
+               (input)="rechercher($any($event.target).value)" />
+      </label>
+      <label class="saisie filtre">
+        <span class="sr-only">Filtrer par catégorie</span>
+        <select [value]="f.categorie" (change)="filtrerCategorie($any($event.target).value)">
+          <option value="">Toutes catégories</option>
+          @for (c of categories(); track c) { <option [value]="c">{{ c }}</option> }
+        </select>
+      </label>
+      <label class="saisie filtre">
+        <span class="sr-only">Prix maximum</span>
+        <select [value]="f.prixMax" (change)="filtrerPrix($any($event.target).value)">
+          <option value="">Tous les prix</option>
+          @for (p of prixMax; track p) { <option [value]="p">Jusqu'à {{ p }} €</option> }
+        </select>
+      </label>
+      <label class="saisie filtre">
+        <span class="sr-only">Période</span>
+        <select [value]="f.periode" (change)="filtrerPeriode($any($event.target).value)">
+          <option value="a-venir">À venir</option>
+          <option value="toutes">Toutes les dates</option>
+        </select>
+      </label>
+      <label class="saisie filtre">
+        <span class="sr-only">Trier par</span>
+        <select [value]="f.tri" (change)="trier($any($event.target).value)">
+          @for (t of tris; track t.valeur) { <option [value]="t.valeur">{{ t.libelle }}</option> }
+        </select>
+      </label>
+      <div class="options">
+        <label class="case">
+          <input type="checkbox" [checked]="f.disponibles" (change)="filtrerDisponibles($any($event.target).checked)" />
+          Seulement les formations avec des places disponibles
+        </label>
+        @if (filtresActifs()) {
+          <button type="button" class="btn btn-fantome" (click)="reinitialiserFiltres()">Effacer les filtres</button>
+        }
+      </div>
+    </div>
+
+    @if (erreurChargement(); as erreur) {
+      <div class="etat">
+        <lucide-icon [img]="icones.CircleAlert" [size]="32" />
+        <p>{{ erreur }}</p>
+        <button type="button" class="btn btn-secondaire" (click)="charger()">
+          <lucide-icon [img]="icones.RefreshCw" [size]="16" /> Réessayer
+        </button>
+      </div>
+    } @else if (page(); as p) {
+      @if (p.contenu.length === 0) {
+        <div class="etat">
+          <lucide-icon [img]="filtresActifs() ? icones.Search : icones.LibraryBig" [size]="32" />
+          @if (filtresActifs()) {
+            <p>Aucune formation ne correspond à ces critères.</p>
+            <button type="button" class="btn btn-secondaire" (click)="reinitialiserFiltres()">Effacer les filtres</button>
+          } @else {
+            <p>Le catalogue est vide pour le moment.</p>
+          }
+        </div>
+      } @else {
+        <ul class="grille" role="list" [class.attenue]="chargement()" [attr.aria-busy]="chargement()">
+          @for (fo of p.contenu; track fo.id) {
+            <li class="formation">
+              <div class="haut">
+                <span class="badge" [class]="teinte(fo.categorie)">{{ fo.categorie }}</span>
+                <span class="prix">{{ fo.prix | currency: 'EUR' : 'symbol' : '1.0-0' }}</span>
+              </div>
+              <h2><a [routerLink]="[fo.id]">{{ fo.titre }}</a></h2>
+              <p class="detail-formation">
+                @if (fo.formateur) { Formateur : {{ fo.formateur }}<br /> }
+                {{ fo.dateDebut | date: 'd MMM y' }} → {{ fo.dateFin | date: 'd MMM y' }}@if (fo.duree) { · {{ fo.duree }} h }
+              </p>
+              <div class="remplissage">
+                <span class="places" [class]="niveauPlaces(fo)">
+                  @if (fo.placesRestantes === 0) { Complète : aucune place restante }
+                  @else { {{ fo.placesRestantes }} place{{ fo.placesRestantes > 1 ? 's' : '' }} restante{{ fo.placesRestantes > 1 ? 's' : '' }} sur {{ fo.capaciteMax }} }
+                </span>
+                <span class="jauge" role="img" [attr.aria-label]="fo.nbInscrits + ' inscrits sur ' + fo.capaciteMax + ' places'">
+                  <span [style.width.%]="100 * fo.nbInscrits / fo.capaciteMax" [class]="niveauPlaces(fo)"></span>
+                </span>
+              </div>
+              @switch (fo.disponibilite) {
+                @case ('OUVERTE') {
+                  <button type="button" class="btn btn-primaire btn-bloc" (click)="aInscrire.set(fo)">S'inscrire</button>
+                }
+                @case ('INSCRIT') {
+                  <a class="btn btn-secondaire btn-bloc inscrit" [routerLink]="[fo.id]">Déjà inscrit(e)</a>
+                }
+                @case ('COMPLETE') {
+                  <button type="button" class="btn btn-bloc ferme" disabled>Complète</button>
+                }
+                @default {
+                  <button type="button" class="btn btn-bloc ferme" disabled>Inscriptions closes</button>
+                }
+              }
+            </li>
+          }
+        </ul>
+
+        <footer class="pagination pages-numerotees">
+          <span class="plage" aria-live="polite">{{ plage() }} formations</span>
+          @if (p.totalPages > 1) {
+            <nav class="numeros" aria-label="Pages du catalogue">
+              <button type="button" class="numero" [disabled]="p.page === 0 || chargement()" (click)="allerPage(p.page - 1)" aria-label="Page précédente">
+                <lucide-icon [img]="icones.ChevronLeft" [size]="18" />
+              </button>
+              @for (n of numerosDePage(p.page, p.totalPages); track n) {
+                <button type="button" class="numero" [class.actif]="n === p.page" [attr.aria-current]="n === p.page ? 'page' : null"
+                        [disabled]="chargement()" (click)="allerPage(n)">{{ n + 1 }}</button>
+              }
+              <button type="button" class="numero" [disabled]="p.page + 1 >= p.totalPages || chargement()" (click)="allerPage(p.page + 1)" aria-label="Page suivante">
+                <lucide-icon [img]="icones.ChevronRight" [size]="18" />
+              </button>
+            </nav>
+          }
+        </footer>
+      }
+    } @else {
+      <div class="squelette" aria-busy="true" aria-label="Chargement du catalogue">
+        @for (i of [1, 2, 3]; track i) { <div class="barre"></div> }
+      </div>
+    }
+  </div>
+</section>
+
+<!-- Confirmation de l'inscription (BF-40) -->
+<app-modale [ouverte]="!!aInscrire()" titre="Confirmer mon inscription" (fermer)="aInscrire.set(null)">
+  @if (aInscrire(); as fo) {
+    <app-fenetre-inscription [formation]="fo" (inscrit)="apresInscription($event)" (annule)="aInscrire.set(null)" />
+  }
+</app-modale>

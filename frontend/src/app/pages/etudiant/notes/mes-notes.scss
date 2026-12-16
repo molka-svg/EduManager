@@ -1,0 +1,36 @@
+/* Mes notes. Le reste vient de styles/_gestion.scss et de ../_etudiant.scss. */
+@use '../etudiant';
+
+:host { display: block; }
+
+.pastille.info { cursor: default; }
+.pastille.info:hover { transform: none; border-color: var(--bordure); }
+.pastille.vert { --accent: var(--succes-600); }
+.pastille .valeur.validee { color: var(--succes-600); }
+.pastille .valeur.non-validee { color: var(--erreur-600); }
+.pastille .valeur.en-cours { color: #b45f06; }
+.pastille .valeur small { font-size: .9rem; color: var(--texte-pale); font-family: var(--police-texte); }
+
+.formations { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+.formation { padding: 1.25rem; }
+.formation header { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; margin-bottom: .75rem; }
+.formation h2 { margin: 0 0 .2rem; font-size: 1.05rem; }
+.formation .detail { margin: 0; white-space: normal; }
+
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+th, td { padding: .5rem .6rem; text-align: left; border-bottom: 1px solid var(--bordure); }
+thead th { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--texte-pale); background: var(--fond); }
+thead th:first-child { border-top-left-radius: 10px; }
+thead th:last-child { border-top-right-radius: 10px; }
+thead th { background: var(--violet-50); color: var(--violet-800); }
+tfoot th, tfoot td { border-bottom: 0; padding: .8rem .6rem; font-weight: 700; background: var(--fond); }
+tfoot th { border-bottom-left-radius: 10px; }
+tfoot td { border-bottom-right-radius: 10px; }
+td.a-droite, th.a-droite { text-align: right; }
+.non-notee { color: var(--texte-pale); font-style: italic; }
+
+.explication { margin-top: 1.25rem; }
+
+@media (max-width: 760px) {
+  .formations { grid-template-columns: 1fr; }
+}

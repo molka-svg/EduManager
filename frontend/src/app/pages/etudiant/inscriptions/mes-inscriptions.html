@@ -1,0 +1,89 @@
+<section class="gestion apparition">
+  <header class="entete">
+    <div>
+      <p class="surtitre">Espace étudiant</p>
+      <h1>Mes inscriptions</h1>
+      <p class="sous-titre">Suivez vos formations et leurs dates.</p>
+    </div>
+    <a class="btn btn-secondaire" routerLink="/etudiant/catalogue">Voir le catalogue</a>
+  </header>
+
+  <p class="rappel"><lucide-icon [img]="icones.Info" [size]="18" />
+    Une inscription peut être annulée uniquement avant la date de début de la formation.</p>
+
+  <div class="carte liste">
+    <div class="onglets" role="tablist" aria-label="Filtrer mes inscriptions">
+      @for (o of onglets(); track o.valeur) {
+        <button type="button" role="tab" [attr.aria-selected]="onglet() === o.valeur"
+                [class.actif]="onglet() === o.valeur" (click)="onglet.set(o.valeur)">
+          {{ o.libelle }} <span class="nombre">{{ o.nombre }}</span>
+        </button>
+      }
+    </div>
+
+    @if (erreur(); as e) {
+      <div class="etat">
+        <lucide-icon [img]="icones.CircleAlert" [size]="32" />
+        <p>{{ e }}</p>
+        <button type="button" class="btn btn-secondaire" (click)="charger()">
+          <lucide-icon [img]="icones.RefreshCw" [size]="16" /> Réessayer
+        </button>
+      </div>
+    } @else if (inscriptions()) {
+      @if (affichees().length === 0) {
+        <div class="etat">
+          <lucide-icon [img]="icones.CalendarDays" [size]="32" />
+          <p>Aucune inscription dans cette rubrique.</p>
+          <a class="btn btn-primaire" routerLink="/etudiant/catalogue">Découvrir les formations</a>
+        </div>
+      } @else {
+        <div class="tableau">
+          <div class="ligne entetes" aria-hidden="true">
+            <span>Formation</span><span>Formateur</span><span>Dates</span><span>Statut</span><span class="a-droite">Action</span>
+          </div>
+          <ul role="list">
+            @for (i of affichees(); track i.id) {
+              <li class="ligne" [class.desactive]="i.statut === 'ANNULEE'">
+                <div class="colonne attenuable">
+                  <a class="titre" [routerLink]="['/etudiant/catalogue', i.formationId]">{{ i.formationTitre }}</a>
+                  <span class="detail">{{ i.categorie }} · inscrit(e) le {{ i.dateInscription | date: 'dd/MM/y' }}</span>
+                </div>
+                <div class="attenuable"><span class="etiquette-mobile">Formateur : </span>{{ i.formateur ?? '—' }}</div>
+                <div class="attenuable dates">
+                  <span class="sans-coupure">du {{ i.dateDebut | date: 'dd/MM/y' }}</span>
+                  <span class="sans-coupure">au {{ i.dateFin | date: 'dd/MM/y' }}</span>
+                </div>
+                <div>
+                  <span class="etat-badge" [class]="classePeriode(i)">
+                    {{ i.statut === 'ANNULEE' ? 'Annulée' : libellePeriode[i.periode] }}
+                  </span>
+                </div>
+                <div class="actions">
+                  @if (i.annulable) {
+                    <button type="button" class="btn btn-danger-leger" (click)="aAnnuler.set(i)">Annuler</button>
+                  } @else if (i.statut === 'ACTIVE' && i.periode === 'TERMINEE') {
+                    <a class="lien-notes" routerLink="/etudiant/notes">Voir mes notes</a>
+                  } @else if (i.statut === 'ACTIVE') {
+                    <span class="info-action">Déjà commencée</span>
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    } @else {
+      <div class="squelette" aria-busy="true" aria-label="Chargement de mes inscriptions">
+        @for (i of [1, 2, 3]; track i) { <div class="barre"></div> }
+      </div>
+    }
+  </div>
+</section>
+
+<!-- Annulation (BF-43) -->
+<app-modale [ouverte]="!!aAnnuler()" titre="Annuler mon inscription ?" (fermer)="aAnnuler.set(null)">
+  @if (aAnnuler(); as i) {
+    <app-fenetre-annulation [inscriptionId]="i.id" [titre]="i.formationTitre" [dateDebut]="i.dateDebut"
+                            (annulee)="apresAnnulation($event)" (garde)="aAnnuler.set(null)" />
+  }
+</app-modale>

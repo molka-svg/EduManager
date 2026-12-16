@@ -1,0 +1,205 @@
+<section class="gestion apparition">
+  <header class="entete">
+    <div>
+      <p class="surtitre">Administration</p>
+      <h1>Inscriptions</h1>
+      <p class="sous-titre">Inscrivez les étudiants aux formations, suivez le remplissage et annulez si besoin.</p>
+    </div>
+    <button type="button" class="btn btn-primaire" (click)="ouvrirInscription()">
+      <lucide-icon [img]="icones.Plus" [size]="18" /> Nouvelle inscription
+    </button>
+  </header>
+
+  @let s = stats();
+  @let f = filtres();
+  <div class="resume" role="group" aria-label="Filtres rapides">
+    <button type="button" class="pastille" [class.active]="f.statut === 'ACTIVE'" (click)="filtrerStatut('ACTIVE')">
+      <span class="valeur">{{ s?.actives ?? '–' }}</span><span class="libelle">Inscriptions actives</span>
+    </button>
+    <button type="button" class="pastille gris" [class.active]="f.statut === 'ANNULEE'" (click)="filtrerStatut('ANNULEE')">
+      <span class="valeur">{{ s?.annulees ?? '–' }}</span><span class="libelle">Annulées</span>
+    </button>
+    <div class="pastille miel info">
+      <span class="valeur">{{ s?.placesRestantes ?? '–' }}</span><span class="libelle">Places encore libres</span>
+    </div>
+    <div class="pastille sombre info">
+      <span class="valeur">{{ s?.formationsCompletes ?? '–' }}</span><span class="libelle">Formations complètes</span>
+    </div>
+  </div>
+
+  <div class="carte liste">
+    <div class="outils">
+      <label class="recherche saisie">
+        <span class="sr-only">Rechercher un étudiant</span>
+        <lucide-icon class="icone-gauche" [img]="icones.Search" [size]="18" />
+        <input type="search" placeholder="Étudiant : nom, prénom ou e-mail…" [value]="f.recherche"
+               (input)="rechercher($any($event.target).value)" />
+      </label>
+      <label class="saisie filtre formation">
+        <span class="sr-only">Filtrer par formation</span>
+        <select [value]="f.formationId" (change)="filtrerFormation($any($event.target).value)">
+          <option value="">Toutes les formations</option>
+          @for (c of categories(); track c.nom) {
+            <optgroup [label]="c.nom">
+              @for (fo of c.liste; track fo.id) { <option [value]="fo.id">{{ fo.titre }}</option> }
+            </optgroup>
+          }
+        </select>
+      </label>
+      <label class="saisie filtre">
+        <span class="sr-only">Filtrer par statut</span>
+        <select [value]="f.statut" (change)="filtrerStatut($any($event.target).value)">
+          <option value="ACTIVE">Actives</option>
+          <option value="ANNULEE">Annulées</option>
+          <option value="">Tous les statuts</option>
+        </select>
+      </label>
+      @if (filtresActifs()) {
+        <button type="button" class="btn btn-fantome" (click)="reinitialiserFiltres()">Effacer les filtres</button>
+      }
+    </div>
+
+    <!-- BF-46 : inscrits d'une formation, avec son remplissage -->
+    @if (formationFiltree(); as fo) {
+      <div class="bandeau-formation">
+        <div>
+          <strong>{{ fo.titre }}</strong>
+          <span class="detail">{{ fo.categorie }} · début le {{ fo.dateDebut | date: 'd MMMM y' }}</span>
+        </div>
+        <div class="remplissage-formation">
+          <span class="jauge" role="img" [attr.aria-label]="fo.nbInscrits + ' inscrits sur ' + fo.capaciteMax + ' places'">
+            <span [style.width.%]="100 * fo.nbInscrits / fo.capaciteMax" [class.pleine]="fo.placesRestantes === 0"></span>
+          </span>
+          <span class="chiffres"><strong>{{ fo.nbInscrits }}</strong> / {{ fo.capaciteMax }} places</span>
+        </div>
+      </div>
+    }
+
+    @if (erreurChargement(); as erreur) {
+      <div class="etat">
+        <lucide-icon [img]="icones.CircleAlert" [size]="32" />
+        <p>{{ erreur }}</p>
+        <button type="button" class="btn btn-secondaire" (click)="charger()">
+          <lucide-icon [img]="icones.RefreshCw" [size]="16" /> Réessayer
+        </button>
+      </div>
+    } @else if (page(); as p) {
+      @if (p.contenu.length === 0) {
+        <div class="etat">
+          <lucide-icon [img]="filtresActifs() ? icones.Search : icones.ClipboardList" [size]="32" />
+          @if (filtresActifs()) {
+            <p>Aucune inscription ne correspond à ces filtres.</p>
+            <button type="button" class="btn btn-secondaire" (click)="reinitialiserFiltres()">Effacer les filtres</button>
+          } @else {
+            <p>Aucune inscription pour le moment.</p>
+            <button type="button" class="btn btn-primaire" (click)="ouvrirInscription()">
+              <lucide-icon [img]="icones.Plus" [size]="16" /> Inscrire un étudiant
+            </button>
+          }
+        </div>
+      } @else {
+        <div class="tableau" [class.attenue]="chargement()" [attr.aria-busy]="chargement()">
+          <div class="ligne entetes" aria-hidden="true">
+            <span>Étudiant</span><span>Formation</span><span>Inscrit le</span><span>Moyenne</span><span>Statut</span><span class="a-droite">Actions</span>
+          </div>
+          <ul role="list">
+            @for (i of p.contenu; track i.id) {
+              <li class="ligne" [class.desactive]="i.statut === 'ANNULEE'">
+                <a class="personne attenuable" [routerLink]="['/admin/etudiants', i.etudiantId]">
+                  <span class="avatar" aria-hidden="true">{{ initiales(i.etudiantPrenom, i.etudiantNom) }}</span>
+                  <span class="identite">
+                    <strong>{{ i.etudiantPrenom }} {{ i.etudiantNom }}</strong>
+                    <span class="secondaire">{{ i.etudiantEmail }}</span>
+                  </span>
+                </a>
+                <div class="colonne attenuable">
+                  <button type="button" class="lien-formation" (click)="filtrerFormation(i.formationId)"
+                          [title]="'Voir les inscrits de ' + i.formationTitre">{{ i.formationTitre }}</button>
+                  <span class="detail">{{ i.formationCategorie }}@if (i.formationDateDebut) { · début {{ i.formationDateDebut | date: 'd MMM y' }} }</span>
+                </div>
+                <div class="attenuable"><span class="sans-coupure">{{ i.dateInscription | date: 'd MMM y' }}</span></div>
+                <div class="attenuable">
+                  <span class="moyenne" [class]="classeMoyenne(i.moyenne)">
+                    {{ i.moyenne === null ? '—' : (i.moyenne | number: '1.2-2') }}
+                  </span>
+                </div>
+                <div>
+                  <span class="statut" [class.inactif]="i.statut === 'ANNULEE'">
+                    <span class="point" aria-hidden="true"></span>{{ i.statut === 'ACTIVE' ? 'Active' : 'Annulée' }}
+                  </span>
+                </div>
+                <div class="actions">
+                  @if (i.annulable) {
+                    <button type="button" class="action danger" (click)="ouvrirAnnulation(i)"
+                            [attr.aria-label]="'Annuler l\'inscription de ' + i.etudiantPrenom + ' ' + i.etudiantNom" title="Annuler l'inscription">
+                      <lucide-icon [img]="icones.Ban" [size]="17" />
+                    </button>
+                  } @else if (i.statut === 'ACTIVE') {
+                    <span class="action verrou" title="Formation commencée : annulation impossible" aria-label="Formation commencée : annulation impossible">
+                      <lucide-icon [img]="icones.Ban" [size]="17" />
+                    </span>
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+        </div>
+
+        <footer class="pagination">
+          <label class="taille">
+            Lignes par page
+            <select [value]="'' + f.taille" (change)="changerTaille($any($event.target).value)">
+              <option value="10">10</option>
+              <option value="20">20</option>
+              <option value="50">50</option>
+            </select>
+          </label>
+          <span class="plage" aria-live="polite">{{ plage() }}</span>
+          <div class="fleches">
+            <button type="button" class="action" [disabled]="p.page === 0 || chargement()" (click)="allerPage(p.page - 1)" aria-label="Page précédente">
+              <lucide-icon [img]="icones.ChevronLeft" [size]="18" />
+            </button>
+            <button type="button" class="action" [disabled]="p.page + 1 >= p.totalPages || chargement()" (click)="allerPage(p.page + 1)" aria-label="Page suivante">
+              <lucide-icon [img]="icones.ChevronRight" [size]="18" />
+            </button>
+          </div>
+        </footer>
+      }
+    } @else {
+      <div class="squelette" aria-busy="true" aria-label="Chargement des inscriptions">
+        @for (i of [1, 2, 3, 4]; track i) { <div class="barre"></div> }
+      </div>
+    }
+  </div>
+</section>
+
+<!-- Nouvelle inscription (BF-40) -->
+<app-modale [ouverte]="fenInscription()" [large]="true" titre="Nouvelle inscription" (fermer)="fermer()">
+  @if (fenInscription()) {
+    <app-formulaire-inscription [formations]="formations()" (inscrit)="apresInscription($event)" (annule)="fermer()" />
+  }
+</app-modale>
+
+<!-- Annulation (BF-43) -->
+<app-modale [ouverte]="!!fenAnnulation()" titre="Annuler cette inscription ?" (fermer)="fermer()">
+  @if (fenAnnulation(); as fen) {
+    <div class="confirmation">
+      <span class="icone-danger" aria-hidden="true"><lucide-icon [img]="icones.Ban" [size]="24" /></span>
+      <div class="texte-fenetre">
+        <p><strong>{{ fen.inscription.etudiantPrenom }} {{ fen.inscription.etudiantNom }}</strong> ne sera plus inscrit(e) à
+           <strong>« {{ fen.inscription.formationTitre }} »</strong>, et sa place sera libérée.</p>
+        <p>L'inscription reste visible dans l'historique (statut « Annulée ») et l'étudiant pourra être réinscrit tant que la formation n'a pas commencé.</p>
+      </div>
+    </div>
+    @if (erreurAnnulation(); as erreur) {
+      <div class="alerte alerte-erreur" role="alert"><lucide-icon [img]="icones.CircleAlert" [size]="18" /> {{ erreur }}</div>
+    }
+    <div class="boutons">
+      <button type="button" class="btn btn-fantome" (click)="fermer()" [disabled]="annulationEnCours()">Garder l'inscription</button>
+      <button type="button" class="btn btn-danger" (click)="confirmerAnnulation()" [disabled]="annulationEnCours()">
+        @if (annulationEnCours()) { <lucide-icon class="tourne" [img]="icones.LoaderCircle" [size]="18" /> }
+        Annuler l'inscription
+      </button>
+    </div>
+  }
+</app-modale>

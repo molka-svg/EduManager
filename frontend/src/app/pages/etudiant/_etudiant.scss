@@ -1,0 +1,42 @@
+/* =====================================================================
+   Éléments communs aux pages de l'espace étudiant.
+   Importé par chaque page (@use '../etudiant') ; le reste vient de styles/_gestion.scss.
+   ===================================================================== */
+
+/* Étiquettes de période et de résultat */
+.etat-badge {
+  display: inline-flex; align-items: center; gap: .35rem;
+  padding: .2rem .65rem; border-radius: 999px;
+  font-size: .78rem; font-weight: 700; white-space: nowrap;
+  background: var(--violet-100); color: var(--violet-700);
+}
+.etat-badge.a-venir { background: var(--info-100); color: #1e3a8a; }
+.etat-badge.en-cours { background: #fff3d6; color: #8a4b00; }
+.etat-badge.terminee, .etat-badge.validee { background: var(--succes-100); color: var(--succes-600); }
+.etat-badge.non-validee { background: var(--erreur-100); color: var(--erreur-600); }
+.etat-badge.annulee, .etat-badge.sans-note { background: var(--bordure); color: var(--texte-doux); }
+
+/* Moyennes : validée à partir de 10 / 20 */
+.moyenne { font-weight: 700; font-variant-numeric: tabular-nums; }
+.moyenne.validee { color: var(--succes-600); }
+.moyenne.non-validee { color: var(--erreur-600); }
+.moyenne.sans-note { color: var(--texte-pale); font-weight: 500; }
+
+/* Jauge de remplissage (places prises / capacité) */
+.jauge { display: block; height: 8px; border-radius: 999px; background: var(--violet-100); overflow: hidden; }
+.jauge span { display: block; height: 100%; border-radius: inherit; background: var(--succes-600); }
+.jauge span.presque { background: var(--miel-400); }
+.jauge span.pleine { background: var(--erreur-600); }
+
+.places { font-size: .85rem; font-weight: 700; color: var(--succes-600); }
+.places.presque { color: #8a4b00; }
+.places.pleine { color: var(--erreur-600); }
+
+.sans-coupure { white-space: nowrap; }
+
+/* Avertissement en tête de page */
+.rappel {
+  display: flex; align-items: center; gap: .6rem;
+  padding: .75rem 1rem; margin-bottom: 1.25rem;
+  border-radius: var(--rayon-m); background: #fff6e0; color: #7a4600; font-size: .9rem;
+}

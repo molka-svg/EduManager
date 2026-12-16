@@ -1,0 +1,94 @@
+<section class="gestion apparition">
+  <header class="entete">
+    <div>
+      <p class="surtitre">Espace étudiant</p>
+      <h1>Mes notes</h1>
+      <p class="sous-titre">Vos résultats étape par étape et votre moyenne générale.</p>
+    </div>
+  </header>
+
+  @if (erreur(); as e) {
+    <div class="carte etat">
+      <lucide-icon [img]="icones.CircleAlert" [size]="32" />
+      <p>{{ e }}</p>
+      <button type="button" class="btn btn-secondaire" (click)="charger()">
+        <lucide-icon [img]="icones.RefreshCw" [size]="16" /> Réessayer
+      </button>
+    </div>
+  } @else if (notes(); as n) {
+    <div class="resume">
+      <div class="pastille info">
+        <span class="valeur moyenne" [class]="classeMoyenne(n.moyenneGenerale)">
+          {{ n.moyenneGenerale === null ? '—' : (n.moyenneGenerale | number: '1.2-2') }}<small> / 20</small>
+        </span>
+        <span class="libelle">Moyenne générale</span>
+      </div>
+      <div class="pastille info vert"><span class="valeur validee">{{ n.formationsValidees }}</span><span class="libelle">Formations validées</span></div>
+      <div class="pastille info peche"><span class="valeur non-validee">{{ n.formationsNonValidees }}</span><span class="libelle">Formations non validées</span></div>
+      <div class="pastille info miel"><span class="valeur en-cours">{{ n.formationsEnCours }}</span><span class="libelle">Formations en cours</span></div>
+    </div>
+
+    @if (n.formations.length === 0) {
+      <div class="carte etat">
+        <lucide-icon [img]="icones.Award" [size]="32" />
+        <p>Vous ne suivez encore aucune formation.</p>
+        <a class="btn btn-primaire" routerLink="/etudiant/catalogue">Découvrir les formations</a>
+      </div>
+    } @else {
+      <div class="formations">
+        @for (f of formations(); track f.inscriptionId) {
+          <article class="carte formation">
+            <header>
+              <div>
+                <h2>{{ f.formationTitre }}</h2>
+                <p class="detail">
+                  @if (f.formateur) { {{ f.formateur }} · }
+                  @switch (periode(f)) {
+                    @case ('TERMINEE') { terminée le {{ f.dateFin | date: 'dd/MM/y' }} }
+                    @case ('EN_COURS') { en cours jusqu'au {{ f.dateFin | date: 'dd/MM/y' }} }
+                    @default { commence le {{ f.dateDebut | date: 'dd/MM/y' }} }
+                  }
+                </p>
+              </div>
+              <span class="etat-badge" [class]="classeResultat(f.resultat)">{{ libelleResultat[f.resultat] }}</span>
+            </header>
+            <table>
+              <caption class="sr-only">Notes de la formation {{ f.formationTitre }}</caption>
+              <thead><tr><th scope="col">Étape</th><th scope="col">Coef.</th><th scope="col" class="a-droite">Note</th></tr></thead>
+              <tbody>
+                @for (e of f.etapes; track e.code) {
+                  <tr>
+                    <td>{{ e.libelle }}</td>
+                    <td>{{ e.coefficient }}</td>
+                    <td class="a-droite">
+                      @if (e.note === null) { <span class="non-notee">non notée</span> }
+                      @else { <strong>{{ e.note | number: '1.0-2' }}</strong> }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th scope="row" colspan="2">{{ libelleMoyenne(f) }}</th>
+                  <td class="a-droite">
+                    <span class="moyenne" [class]="classeMoyenne(f.moyenne)">
+                      {{ f.moyenne === null ? '—' : (f.moyenne | number: '1.2-2') + ' / 20' }}
+                    </span>
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </article>
+        }
+      </div>
+      <p class="aide-champ explication">
+        Moyenne d'une formation = Σ (note × coefficient) / Σ coefficients. Une formation est validée quand toutes ses étapes
+        sont notées et que sa moyenne est d'au moins 10 / 20. Moyenne générale = moyenne des formations notées.
+      </p>
+    }
+  } @else {
+    <div class="squelette" aria-busy="true" aria-label="Chargement de mes notes">
+      @for (i of [1, 2, 3]; track i) { <div class="barre"></div> }
+    </div>
+  }
+</section>
