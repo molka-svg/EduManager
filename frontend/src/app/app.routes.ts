@@ -16,6 +16,14 @@ const PAGES: Record<string, Route['loadComponent']> = {
   '/admin/formateurs': () => import('./pages/admin/formateurs/formateurs').then((m) => m.Formateurs),
   '/admin/inscriptions': () => import('./pages/admin/inscriptions/inscriptions').then((m) => m.Inscriptions),
   '/admin/statistiques': () => import('./pages/admin/statistiques/statistiques').then((m) => m.Statistiques),
+  '/etudiant/catalogue': () => import('./pages/etudiant/catalogue/catalogue').then((m) => m.Catalogue),
+  '/etudiant/inscriptions': () => import('./pages/etudiant/inscriptions/mes-inscriptions').then((m) => m.MesInscriptions),
+  '/etudiant/notes': () => import('./pages/etudiant/notes/mes-notes').then((m) => m.MesNotes),
+};
+
+/** Tableau de bord propre à un rôle. Les autres rôles gardent la page d'accueil commune. */
+const TABLEAUX_DE_BORD: Partial<Record<Role, Route['loadComponent']>> = {
+  ETUDIANT: () => import('./pages/etudiant/tableau-de-bord/tableau-de-bord').then((m) => m.TableauDeBordEtudiant),
 };
 
 /** Pages de détail (hors menu) de chaque espace. */
@@ -30,6 +38,13 @@ const PAGES_DETAIL: Partial<Record<Role, Routes>> = {
       path: 'formateurs/:id',
       title: 'Fiche formateur · EduManager',
       loadComponent: () => import('./pages/admin/formateurs/fiche-formateur').then((m) => m.FicheFormateur),
+    },
+  ],
+  ETUDIANT: [
+    {
+      path: 'catalogue/:id',
+      title: 'Détail de la formation · EduManager',
+      loadComponent: () => import('./pages/etudiant/formation/formation').then((m) => m.FormationEtudiant),
     },
   ],
 };
@@ -51,7 +66,7 @@ function espace(role: Role, chemin: string): Routes {
       canActivate: [roleGuard],
       data: { roles: [role] },
       children: [
-        { path: '', title: 'Tableau de bord · EduManager', loadComponent: accueil },
+        { path: '', title: 'Tableau de bord · EduManager', loadComponent: TABLEAUX_DE_BORD[role] ?? accueil },
         ...pagesAVenir,
         ...(PAGES_DETAIL[role] ?? []),
       ],
