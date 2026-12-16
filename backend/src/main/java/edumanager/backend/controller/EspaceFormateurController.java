@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import edumanager.backend.dto.espaceformateur.FormationFormateur;
+import edumanager.backend.dto.espaceformateur.EtudiantInscrit;
 import edumanager.backend.service.EspaceFormateurService;
 
 @RestController
@@ -20,13 +21,25 @@ public class EspaceFormateurController {
 
     public EspaceFormateurController(
             EspaceFormateurService service) {
+
         this.service = service;
     }
+
+    // Mes formations
 
     @GetMapping("/formations")
     public List<FormationFormateur> mesFormations(
             @AuthenticationPrincipal Jwt jwt) {
 
         return service.mesFormations(jwt.getSubject());
+    }
+
+    // Étudiants inscrits
+
+    @GetMapping("/etudiants")
+    public List<EtudiantInscrit> etudiantsInscrits(
+            @AuthenticationPrincipal Jwt jwt) {
+
+        return service.etudiantsInscrits(jwt.getSubject());
     }
 }

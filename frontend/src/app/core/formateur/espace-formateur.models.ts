@@ -20,3 +20,15 @@ export interface FormationFormateur {
   statut: 'OUVERTE' | 'COMPLETE' | 'ARCHIVEE';
   etapes: EtapeFormation[];
 }
+
+export interface EtudiantInscrit {
+  inscriptionId: string;
+  etudiantId: string;
+  nom: string;
+  prenom: string;
+  email: string;
+  niveau: string;
+  formationId: string;
+  formation: string;
+  moyenne: number | null;
+}
