@@ -13,6 +13,7 @@ const pageInfo = () => import('./pages/page-info/page-info').then((m) => m.PageI
 const PAGES: Record<string, Route['loadComponent']> = {
   '/formateur/formations': () => import('./pages/formateur/formations/mes-formations').then((m) => m.MesFormations),
   '/formateur/etudiants': () => import('./pages/formateur/etudiants/etudiants-inscrits').then((m) => m.EtudiantsInscrits),
+  '/formateur/notes': () => import('./pages/formateur/notes/saisie-notes').then((m) => m.SaisieNotes),
   '/admin/comptes': () => import('./pages/admin/comptes/comptes').then((m) => m.Comptes),
   '/admin/etudiants': () => import('./pages/admin/etudiants/etudiants').then((m) => m.Etudiants),
   '/admin/formateurs': () => import('./pages/admin/formateurs/formateurs').then((m) => m.Formateurs),

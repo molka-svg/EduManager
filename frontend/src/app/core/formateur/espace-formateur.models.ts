@@ -32,3 +32,24 @@ export interface EtudiantInscrit {
   formation: string;
   moyenne: number | null;
 }
+
+export interface NoteEtape {
+  code: string;
+  libelle: string;
+  coefficient: number;
+  valeur: number | null;
+}
+
+export interface NotesEtudiant {
+  inscriptionId: string;
+  etudiantId: string;
+  nom: string;
+  prenom: string;
+  notes: NoteEtape[];
+  moyenne: number | null;
+}
+
+export interface NoteRequest {
+  etape: string;
+  valeur: number;
+}

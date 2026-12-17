@@ -7,7 +7,9 @@ import { API_URL } from '../api.config';
 
 import {
   FormationFormateur,
-  EtudiantInscrit
+  EtudiantInscrit,
+  NotesEtudiant,
+  NoteRequest
 } from './espace-formateur.models';
 
 @Injectable({ providedIn: 'root' })
@@ -25,6 +27,26 @@ export class EspaceFormateurService {
   etudiantsInscrits(): Observable<EtudiantInscrit[]> {
     return this.http.get<EtudiantInscrit[]>(
       `${this.url}/etudiants`
+    );
+  }
+
+  notesFormation(
+    formationId: string
+  ): Observable<NotesEtudiant[]> {
+
+    return this.http.get<NotesEtudiant[]>(
+      `${this.url}/formations/${encodeURIComponent(formationId)}/notes`
+    );
+  }
+
+  enregistrerNote(
+    inscriptionId: string,
+    note: NoteRequest
+  ): Observable<void> {
+
+    return this.http.patch<void>(
+      `${this.url}/inscriptions/${encodeURIComponent(inscriptionId)}/notes`,
+      note
     );
   }
 }
