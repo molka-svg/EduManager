@@ -1,0 +1,227 @@
+
+<section class="dashboard">
+
+  <header class="hero">
+    <span class="rubrique">ESPACE FORMATEUR</span>
+    <h1>Tableau de bord</h1>
+    <p>
+      Bienvenue dans votre espace formateur.
+      Retrouvez toutes vos statistiques.
+    </p>
+  </header>
+
+  @if (chargement()) {
+
+    <p class="message">
+      Chargement du tableau de bord...
+    </p>
+
+  } @else if (erreur()) {
+
+    <p class="message erreur">{{ erreur() }}</p>
+
+    <button class="actualiser" (click)="chargerDonnees()">
+      Réessayer
+    </button>
+
+  } @else {
+
+    <div class="statistiques">
+
+      <article class="stat">
+        <span class="symbole">📚</span>
+        <span>Mes formations</span>
+        <strong>{{ nombreFormations() }}</strong>
+        <small>Formations attribuées</small>
+      </article>
+
+      <article class="stat">
+        <span class="symbole">👥</span>
+        <span>Étudiants</span>
+        <strong>{{ nombreEtudiants() }}</strong>
+        <small>Étudiants différents</small>
+      </article>
+
+      <article class="stat">
+        <span class="symbole">📋</span>
+        <span>Inscriptions actives</span>
+        <strong>{{ nombreInscriptions() }}</strong>
+        <small>Toutes mes formations</small>
+      </article>
+
+      <article class="stat">
+        <span class="symbole">🎓</span>
+        <span>Moyenne globale</span>
+
+        <strong>
+          @if (moyenneGlobale() !== null) {
+            {{ moyenneGlobale() | number:'1.0-2' }}/20
+          } @else {
+            —
+          }
+        </strong>
+
+        <small>Inscriptions déjà évaluées</small>
+      </article>
+
+    </div>
+
+    <div class="graphiques">
+
+      <article class="panneau">
+
+        <h2>Moyennes par formation</h2>
+        <p>Résultats des étudiants évalués.</p>
+
+        @for (f of statistiquesFormations(); track f.id) {
+
+          <div class="graphique">
+
+            <div class="ligne">
+              <strong>{{ f.titre }}</strong>
+
+              <span>
+                @if (f.moyenne !== null) {
+                  {{ f.moyenne | number:'1.0-2' }}/20
+                } @else {
+                  Non noté
+                }
+              </span>
+            </div>
+
+            <div class="barre">
+              <div
+                class="remplissage"
+                [style.width.%]="(f.moyenne ?? 0) * 5"
+              ></div>
+            </div>
+
+          </div>
+
+        } @empty {
+          <p>Aucune formation disponible.</p>
+        }
+
+      </article>
+
+      <article class="panneau">
+
+        <h2>Étudiants par formation</h2>
+        <p>Répartition des inscriptions actives.</p>
+
+        @for (f of statistiquesFormations(); track f.id) {
+
+          <div class="graphique">
+
+            <div class="ligne">
+              <strong>{{ f.titre }}</strong>
+              <span>{{ f.inscrits }} étudiant(s)</span>
+            </div>
+
+            <div class="barre">
+              <div
+                class="remplissage secondaire"
+                [style.width.%]="
+                  nombreInscriptions() > 0
+                    ? f.inscrits / nombreInscriptions() * 100
+                    : 0
+                "
+              ></div>
+            </div>
+
+          </div>
+
+        } @empty {
+          <p>Aucune inscription disponible.</p>
+        }
+
+      </article>
+
+    </div>
+
+    <article class="panneau">
+
+      <h2>Mes formations</h2>
+
+      <div class="table-container">
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>Formation</th>
+              <th>Statut</th>
+              <th>Étudiants</th>
+              <th>Moyenne</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (f of statistiquesFormations(); track f.id) {
+
+              <tr>
+
+                <td><strong>{{ f.titre }}</strong></td>
+
+                <td>
+                  <span class="statut">
+                    {{ f.statut }}
+                  </span>
+                </td>
+
+                <td>{{ f.inscrits }}</td>
+
+                <td>
+                  @if (f.moyenne !== null) {
+                    {{ f.moyenne | number:'1.0-2' }}/20
+                  } @else {
+                    —
+                  }
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+                <td colspan="4">
+                  Aucune formation disponible.
+                </td>
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </article>
+
+    <article class="panneau">
+
+      <h2>Accès rapide</h2>
+
+      <div class="raccourcis">
+
+        <a routerLink="/formateur/formations">
+          📚 Mes formations →
+        </a>
+
+        <a routerLink="/formateur/etudiants">
+          👥 Étudiants inscrits →
+        </a>
+
+        <a routerLink="/formateur/notes">
+          📝 Saisie des notes →
+        </a>
+
+      </div>
+
+    </article>
+
+  }
+
+</section>

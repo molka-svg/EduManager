@@ -27,6 +27,7 @@ const PAGES: Record<string, Route['loadComponent']> = {
 /** Tableau de bord propre à un rôle. Les autres rôles gardent la page d'accueil commune. */
 const TABLEAUX_DE_BORD: Partial<Record<Role, Route['loadComponent']>> = {
   ETUDIANT: () => import('./pages/etudiant/tableau-de-bord/tableau-de-bord').then((m) => m.TableauDeBordEtudiant),
+  FORMATEUR: () => import('./pages/formateur/tableau-de-bord/tableau-de-bord').then((m) => m.TableauDeBordFormateur),
 };
 
 /** Pages de détail (hors menu) de chaque espace. */
