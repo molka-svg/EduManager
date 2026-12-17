@@ -1,0 +1,270 @@
+
+<section class="notes-page">
+
+  <header class="hero">
+    <span class="rubrique">ESPACE FORMATEUR</span>
+    <h1>Saisie des notes</h1>
+    <p>Gérez les évaluations de vos étudiants.</p>
+  </header>
+
+  <div class="statistiques">
+
+    <article class="stat">
+      <span>Étudiants inscrits</span>
+      <strong>{{ etudiants().length }}</strong>
+    </article>
+
+    <article class="stat">
+      <span>Moyenne de la formation</span>
+
+      <strong>
+        @if (moyenneFormation() !== null) {
+          {{ moyenneFormation() | number:'1.0-2' }}/20
+        } @else {
+          —
+        }
+      </strong>
+
+    </article>
+
+  </div>
+
+  <div class="filtres">
+
+    <div class="champ">
+      <label for="formation">Formation</label>
+
+      <select
+        id="formation"
+        #choix
+        [value]="formationId()"
+        [disabled]="chargement() || enregistrement()"
+        (change)="choisirFormation(choix.value)"
+      >
+
+        @for (f of formations(); track f.id) {
+          <option [value]="f.id">
+            {{ f.titre }}
+          </option>
+        }
+
+      </select>
+    </div>
+
+    <div class="champ">
+
+      <label for="recherche">Recherche</label>
+
+      <input
+        id="recherche"
+        type="search"
+        placeholder="Rechercher un étudiant..."
+        #champRecherche
+        (input)="recherche.set(champRecherche.value)"
+      />
+
+    </div>
+
+  </div>
+
+  @if (succes()) {
+    <p class="message succes" role="status">
+      {{ succes() }}
+    </p>
+  }
+
+  @if (erreur()) {
+    <p class="message erreur" role="alert">
+      {{ erreur() }}
+    </p>
+  }
+
+  @if (edition(); as selection) {
+
+    <article class="edition">
+
+      <h2>Modifier une note</h2>
+
+      <p>
+        {{ selection.etudiant.prenom }}
+        {{ selection.etudiant.nom }}
+        — {{ selection.etape.libelle }}
+      </p>
+
+      <p>
+        Coefficient : {{ selection.etape.coefficient }}
+      </p>
+
+      <label for="note">Note sur 20</label>
+
+      <input
+        id="note"
+        type="number"
+        min="0"
+        max="20"
+        step="any"
+        #champNote
+        [value]="valeur()"
+        [disabled]="enregistrement()"
+        (input)="valeur.set(champNote.value)"
+      />
+
+      <div class="actions">
+
+        <button
+          [disabled]="enregistrement()"
+          (click)="enregistrer()"
+        >
+          {{ enregistrement()
+            ? 'Enregistrement...'
+            : 'Enregistrer la note' }}
+        </button>
+
+        <button
+          class="secondaire"
+          [disabled]="enregistrement()"
+          (click)="annuler()"
+        >
+          Annuler
+        </button>
+
+      </div>
+
+    </article>
+  }
+
+  @if (chargement()) {
+
+    <p class="message">Chargement des notes...</p>
+
+  } @else if (formationSelectionnee(); as f) {
+
+    <div class="titre-tableau">
+      <h2>{{ f.titre }}</h2>
+
+      <button
+        class="secondaire"
+        [disabled]="enregistrement()"
+        (click)="annuler(); chargerNotes()"
+      >
+        Actualiser
+      </button>
+    </div>
+
+    <p class="instruction">
+      Cliquez sur une note pour la saisir ou la modifier.
+    </p>
+
+    <div class="table-container">
+
+      <table>
+
+        <thead>
+          <tr>
+
+            <th>Étudiant</th>
+
+            @for (etape of f.etapes; track etape.code) {
+              <th>
+                {{ etape.libelle }}
+                <small>Coef. {{ etape.coefficient }}</small>
+              </th>
+            }
+
+            <th>Moyenne</th>
+
+          </tr>
+        </thead>
+
+        <tbody>
+
+          @for (
+            e of etudiantsFiltres();
+            track e.inscriptionId
+          ) {
+
+            <tr>
+
+              <td>
+                <strong>
+                  {{ e.prenom }} {{ e.nom }}
+                </strong>
+              </td>
+
+              @for (n of e.notes; track n.code) {
+
+                <td>
+
+                  <button
+                    class="note"
+                    [disabled]="enregistrement()"
+                    [attr.aria-label]="
+                      'Modifier ' + n.libelle + ' de ' +
+                      e.prenom + ' ' + e.nom
+                    "
+                    (click)="modifier(e, n)"
+                  >
+
+                    @if (n.valeur !== null) {
+                      {{ n.valeur | number:'1.0-2' }}
+                    } @else {
+                      + Saisir
+                    }
+
+                  </button>
+
+                </td>
+
+              }
+
+              <td>
+
+                @if (e.moyenne !== null) {
+
+                  <span
+                    class="moyenne"
+                    [class.insuffisante]="e.moyenne < 10"
+                  >
+                    {{ e.moyenne | number:'1.0-2' }}/20
+                  </span>
+
+                } @else {
+
+                  <span class="sans-note">
+                    Non noté
+                  </span>
+
+                }
+
+              </td>
+
+            </tr>
+
+          } @empty {
+
+            <tr>
+              <td
+                [attr.colspan]="f.etapes.length + 2"
+                class="message"
+              >
+                Aucun étudiant trouvé.
+              </td>
+            </tr>
+
+          }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  } @else {
+
+    <p class="message">
+      Aucune formation disponible.
+    </p>
+
+  }
+
+</section>

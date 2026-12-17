@@ -1,0 +1,145 @@
+
+<section class="etudiants-page">
+
+  <header class="hero">
+    <span class="rubrique">ESPACE FORMATEUR</span>
+    <h1>Étudiants inscrits</h1>
+    <p>Retrouvez les étudiants qui suivent vos formations.</p>
+  </header>
+
+  <div class="statistiques">
+
+    <article class="stat">
+      <span>Étudiants inscrits</span>
+      <strong>{{ totalEtudiants() }}</strong>
+    </article>
+
+    <article class="stat">
+      <span>Formations avec inscrits</span>
+      <strong>{{ formations().length }}</strong>
+    </article>
+
+  </div>
+
+  <div class="filtres">
+
+    <input
+      type="search"
+      placeholder="Rechercher un étudiant..."
+      aria-label="Rechercher un étudiant"
+      #champRecherche
+      (input)="recherche.set(champRecherche.value)"
+    />
+
+    <select
+      aria-label="Filtrer par formation"
+      #filtreFormation
+      (change)="formation.set(filtreFormation.value)"
+    >
+      <option value="">Toutes les formations</option>
+
+      @for (f of formations(); track f.id) {
+        <option [value]="f.id">
+          {{ f.titre }}
+        </option>
+      }
+
+    </select>
+
+  </div>
+
+  @if (chargement()) {
+
+    <p class="message">Chargement des étudiants...</p>
+
+  } @else if (erreur()) {
+
+    <div class="message erreur">
+      <p>{{ erreur() }}</p>
+      <button (click)="charger()">Réessayer</button>
+    </div>
+
+  } @else {
+
+    <div class="table-container">
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Étudiant</th>
+            <th>Formation</th>
+            <th>Niveau</th>
+            <th>Moyenne</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          @for (e of etudiantsFiltres(); track e.inscriptionId) {
+
+            <tr>
+
+              <td>
+                <div class="identite">
+
+                  <div class="avatar">
+                    {{ initiales(e) }}
+                  </div>
+
+                  <div>
+                    <strong>{{ e.prenom }} {{ e.nom }}</strong>
+                    <small>{{ e.email }}</small>
+                  </div>
+
+                </div>
+              </td>
+
+              <td>{{ e.formation }}</td>
+
+              <td>
+                <span class="niveau">{{ e.niveau }}</span>
+              </td>
+
+              <td>
+                @if (e.moyenne !== null) {
+
+                  <span
+                    class="moyenne"
+                    [class.insuffisante]="e.moyenne < 10"
+                  >
+                    {{ e.moyenne | number:'1.0-2' }}/20
+                  </span>
+
+                } @else {
+
+                  <span class="sans-note">Non noté</span>
+
+                }
+              </td>
+
+            </tr>
+
+          } @empty {
+
+            <tr>
+              <td colspan="4" class="message">
+                Aucun étudiant trouvé.
+              </td>
+            </tr>
+
+          }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <p class="resultats">
+      {{ etudiantsFiltres().length }} inscription(s) affichée(s)
+    </p>
+
+  }
+
+</section>

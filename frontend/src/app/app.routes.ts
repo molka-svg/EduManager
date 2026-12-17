@@ -11,6 +11,9 @@ const pageInfo = () => import('./pages/page-info/page-info').then((m) => m.PageI
 
 /** Pages déjà développées, par lien du menu. Les autres affichent "bientôt disponible". */
 const PAGES: Record<string, Route['loadComponent']> = {
+  '/formateur/formations': () => import('./pages/formateur/formations/mes-formations').then((m) => m.MesFormations),
+  '/formateur/etudiants': () => import('./pages/formateur/etudiants/etudiants-inscrits').then((m) => m.EtudiantsInscrits),
+  '/formateur/notes': () => import('./pages/formateur/notes/saisie-notes').then((m) => m.SaisieNotes),
   '/admin/comptes': () => import('./pages/admin/comptes/comptes').then((m) => m.Comptes),
   '/admin/etudiants': () => import('./pages/admin/etudiants/etudiants').then((m) => m.Etudiants),
   '/admin/formateurs': () => import('./pages/admin/formateurs/formateurs').then((m) => m.Formateurs),
@@ -24,6 +27,7 @@ const PAGES: Record<string, Route['loadComponent']> = {
 /** Tableau de bord propre à un rôle. Les autres rôles gardent la page d'accueil commune. */
 const TABLEAUX_DE_BORD: Partial<Record<Role, Route['loadComponent']>> = {
   ETUDIANT: () => import('./pages/etudiant/tableau-de-bord/tableau-de-bord').then((m) => m.TableauDeBordEtudiant),
+  FORMATEUR: () => import('./pages/formateur/tableau-de-bord/tableau-de-bord').then((m) => m.TableauDeBordFormateur),
 };
 
 /** Pages de détail (hors menu) de chaque espace. */

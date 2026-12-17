@@ -1,0 +1,100 @@
+
+<section class="formations-page">
+
+  <header class="hero">
+    <span class="rubrique">ESPACE FORMATEUR</span>
+    <h1>Mes formations</h1>
+    <p>Retrouvez les formations dont vous êtes responsable.</p>
+  </header>
+
+  <div class="statistiques">
+    <article class="stat">
+      <span>Mes formations</span>
+      <strong>{{ formations().length }}</strong>
+    </article>
+
+    <article class="stat">
+      <span>Inscriptions actives</span>
+      <strong>{{ totalInscrits() }}</strong>
+    </article>
+  </div>
+
+  <input
+    class="recherche"
+    type="search"
+    aria-label="Rechercher une formation"
+    placeholder="Rechercher une formation..."
+    [value]="recherche()"
+    (input)="recherche.set($any($event.target).value)"
+  />
+
+  @if (chargement()) {
+    <p class="message">Chargement des formations...</p>
+  } @else if (erreur()) {
+    <div class="message erreur">
+      <p>{{ erreur() }}</p>
+      <button (click)="charger()">Réessayer</button>
+    </div>
+  } @else {
+
+    <div class="grille">
+
+      @for (f of formationsFiltrees(); track f.id) {
+
+        <article class="formation">
+
+          <div class="entete">
+            <span class="categorie">{{ f.categorie }}</span>
+            <span
+              class="statut"
+              [class.complete]="f.statut === 'COMPLETE'"
+              [class.archivee]="f.statut === 'ARCHIVEE'"
+            >
+              {{ f.statut }}
+            </span>
+          </div>
+
+          <h2>{{ f.titre }}</h2>
+          <p>{{ f.description }}</p>
+
+          <div class="details">
+            <span>Durée : {{ f.duree }} h</span>
+            <span>Prix : {{ f.prix }} €</span>
+          </div>
+
+          <div class="dates">
+            Du {{ f.dateDebut | date:'dd/MM/yyyy' }}
+            au {{ f.dateFin | date:'dd/MM/yyyy' }}
+          </div>
+
+          <div class="capacite">
+            <span>Étudiants inscrits</span>
+            <strong>
+              {{ f.nbInscrits }} / {{ f.capaciteMax }}
+            </strong>
+          </div>
+
+          <div class="progression">
+            <div [style.width.%]="taux(f)"></div>
+          </div>
+
+          <div class="etapes">
+            <h3>Étapes d'évaluation</h3>
+
+            @for (e of f.etapes; track e.code) {
+              <span class="etape">
+                {{ e.libelle }} · Coef. {{ e.coefficient }}
+              </span>
+            }
+          </div>
+
+        </article>
+
+      } @empty {
+        <p class="message">Aucune formation trouvée.</p>
+      }
+
+    </div>
+  }
+
+</section>
