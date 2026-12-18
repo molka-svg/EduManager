@@ -1,0 +1,240 @@
+<section class="tableau-de-bord apparition">
+  <!-- Accueil -->
+  <header class="bandeau">
+    <div class="texte">
+      <p class="date">{{ maintenant | date: 'EEEE d MMMM y' : '' : 'fr' }}</p>
+      <h1>{{ salutation }} {{ utilisateur()?.prenom }}</h1>
+      <p class="phrase">Voici l'activité de l'école en un coup d'œil : effectifs, remplissage des formations et résultats.</p>
+    </div>
+    <div class="actions-rapides">
+      <a class="btn btn-primaire" routerLink="/admin/formations">
+        <lucide-icon [img]="icones.Plus" [size]="18" /> Gérer les formations
+      </a>
+      <a class="btn btn-secondaire" routerLink="/admin/inscriptions">
+        <lucide-icon [img]="icones.ClipboardList" [size]="18" /> Inscriptions
+      </a>
+    </div>
+  </header>
+
+  @if (erreur(); as message) {
+    <div class="carte etat">
+      <lucide-icon [img]="icones.CircleAlert" [size]="32" />
+      <p>{{ message }}</p>
+      <button type="button" class="btn btn-secondaire" (click)="charger()">
+        <lucide-icon [img]="icones.RefreshCw" [size]="16" /> Réessayer
+      </button>
+    </div>
+  } @else if (donnees(); as d) {
+    @let s = d.stats;
+
+    <!-- BF-60 et BF-63 : indicateurs clés -->
+    <ul class="indicateurs" role="list" [class.attenue]="chargement()">
+      <li>
+        <a class="indicateur" routerLink="/admin/etudiants">
+          <span class="icone"><lucide-icon [img]="icones.GraduationCap" [size]="20" /></span>
+          <span class="libelle">Étudiants</span>
+          <strong class="valeur">{{ s.totaux.etudiants | number }}</strong>
+        </a>
+      </li>
+      <li>
+        <a class="indicateur" routerLink="/admin/formateurs">
+          <span class="icone"><lucide-icon [img]="icones.Users" [size]="20" /></span>
+          <span class="libelle">Formateurs</span>
+          <strong class="valeur">{{ s.totaux.formateurs | number }}</strong>
+        </a>
+      </li>
+      <li>
+        <a class="indicateur" routerLink="/admin/formations">
+          <span class="icone"><lucide-icon [img]="icones.BookOpen" [size]="20" /></span>
+          <span class="libelle">Formations</span>
+          <strong class="valeur">{{ s.totaux.formations | number }}</strong>
+        </a>
+      </li>
+      <li>
+        <a class="indicateur" routerLink="/admin/inscriptions">
+          <span class="icone"><lucide-icon [img]="icones.ClipboardList" [size]="20" /></span>
+          <span class="libelle">Inscriptions actives</span>
+          <strong class="valeur">{{ s.totaux.inscriptionsActives | number }}</strong>
+        </a>
+      </li>
+      <li>
+        <div class="indicateur">
+          <span class="icone"><lucide-icon [img]="icones.Euro" [size]="20" /></span>
+          <span class="libelle">Prix moyen</span>
+          <strong class="valeur">{{ s.prixMoyen === null ? '—' : (s.prixMoyen | number: '1.0-0') + ' €' }}</strong>
+        </div>
+      </li>
+      <li>
+        <div class="indicateur">
+          <span class="icone"><lucide-icon [img]="icones.Star" [size]="20" /></span>
+          <span class="libelle">Note moyenne</span>
+          <strong class="valeur">{{ s.noteMoyenne === null ? '—' : (s.noteMoyenne | number: '1.2-2') }}<small> / 20</small></strong>
+        </div>
+      </li>
+    </ul>
+
+    <div class="grille" [class.attenue]="chargement()">
+      <!-- BF-64 -->
+      <article class="carte bloc">
+        <header>
+          <h2>Top 5 des formations</h2>
+          <p class="aide">Les plus demandées, en inscriptions actives.</p>
+        </header>
+        @if (top5(); as data) {
+          <div class="zone" style="height: 210px">
+            <canvas baseChart type="bar" [data]="data" [options]="optionsTop5" [plugins]="pluginsTop5"
+                    role="img" aria-label="Barres des 5 formations ayant le plus d'inscrits"></canvas>
+          </div>
+        } @else {
+          <p class="vide">Aucune inscription pour le moment.</p>
+        }
+      </article>
+
+      <!-- BF-62 -->
+      <article class="carte bloc">
+        <header>
+          <h2>Formations par catégorie</h2>
+          <p class="aide">Répartition des {{ s.totaux.formations }} formations du catalogue.</p>
+        </header>
+        @if (parCategorie(); as data) {
+          <div class="anneau">
+            <div class="zone" style="height: 150px">
+              <canvas baseChart type="doughnut" [data]="data" [options]="optionsCategorie"
+                      role="img" aria-label="Graphique circulaire du nombre de formations par catégorie"></canvas>
+            </div>
+            <table class="legende-tableau">
+              <caption class="sr-only">Nombre de formations par catégorie</caption>
+              <tbody>
+                @for (c of categories(); track c.nom) {
+                  <tr>
+                    <th scope="row"><span class="pastille-couleur" [style.background]="c.couleur" aria-hidden="true"></span>{{ c.nom }}</th>
+                    <td class="nombre">{{ c.nb }} <span class="part">· {{ c.part }} %</span></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="vide">Aucune formation pour le moment.</p>
+        }
+      </article>
+
+      <!-- Inscriptions par mois -->
+      <article class="carte bloc">
+        <header>
+          <h2>Inscriptions par mois</h2>
+          <p class="aide">Les 12 derniers mois, annulées comprises.</p>
+        </header>
+        @if (parMois(); as data) {
+          <div class="zone" style="height: 210px">
+            <canvas baseChart type="bar" [data]="data" [options]="optionsMois"
+                    role="img" aria-label="Barres du nombre d'inscriptions par mois sur les 12 derniers mois"></canvas>
+          </div>
+        }
+      </article>
+
+      <!-- BF-65 -->
+      <article class="carte bloc">
+        <header>
+          <h2>Top 5 des étudiants</h2>
+          <p class="aide">Moyenne générale la plus élevée.</p>
+        </header>
+        @if (s.top5Etudiants.length) {
+          <ol class="classement">
+            @for (e of s.top5Etudiants; track e.id; let i = $index) {
+              <li>
+                <span class="rang" [class.premier]="i === 0">{{ i + 1 }}</span>
+                <a class="personne" [routerLink]="['/admin/etudiants', e.id]">
+                  <span class="avatar" aria-hidden="true">{{ initiales(e.prenom, e.nom) }}</span>
+                  <span class="identite">
+                    <strong>{{ e.prenom }} {{ e.nom }}</strong>
+                    <span class="secondaire">{{ e.niveau }} · {{ e.nbFormationsNotees }} formation{{ e.nbFormationsNotees > 1 ? 's' : '' }} notée{{ e.nbFormationsNotees > 1 ? 's' : '' }}</span>
+                  </span>
+                </a>
+                <span class="note">{{ e.moyenne | number: '1.2-2' }}<small> / 20</small></span>
+              </li>
+            }
+          </ol>
+        } @else {
+          <p class="vide">Aucune note n'a encore été saisie.</p>
+        }
+      </article>
+
+      <!-- Prochaines formations -->
+      <article class="carte bloc">
+        <header class="avec-lien">
+          <div>
+            <h2>Prochaines formations</h2>
+            <p class="aide">Elles commencent bientôt : vérifiez leur remplissage.</p>
+          </div>
+          <a routerLink="/admin/formations" class="lien">Tout voir <lucide-icon [img]="icones.ArrowRight" [size]="14" /></a>
+        </header>
+        @if (d.prochaines.length) {
+          <ul class="liste-simple" role="list">
+            @for (f of d.prochaines; track f.id) {
+              <li>
+                <a [routerLink]="['/admin/formations', f.id]" class="ligne-lien">
+                  <span class="principal">
+                    <strong>{{ f.titre }}</strong>
+                    <span class="secondaire">{{ f.dateDebut | date: 'd MMM' }} · dans {{ joursAvant(f) }} jour{{ joursAvant(f) > 1 ? 's' : '' }} · {{ f.formateurNom ?? '—' }}</span>
+                  </span>
+                  <span class="remplissage">
+                    <span class="jauge" [class.pleine]="f.nbInscrits >= f.capaciteMax" aria-hidden="true">
+                      <span [style.width.%]="taux(f)"></span>
+                    </span>
+                    <span class="secondaire">{{ f.nbInscrits }}/{{ f.capaciteMax }}</span>
+                  </span>
+                </a>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="vide">Aucune formation à venir.</p>
+        }
+      </article>
+
+      <!-- Dernières inscriptions -->
+      <article class="carte bloc">
+        <header class="avec-lien">
+          <div>
+            <h2>Dernières inscriptions</h2>
+            <p class="aide">Les plus récentes, actives ou annulées.</p>
+          </div>
+          <a routerLink="/admin/inscriptions" class="lien">Tout voir <lucide-icon [img]="icones.ArrowRight" [size]="14" /></a>
+        </header>
+        @if (d.recentes.length) {
+          <ul class="liste-simple" role="list">
+            @for (i of d.recentes; track i.id) {
+              <li>
+                <a [routerLink]="['/admin/etudiants', i.etudiantId]" class="ligne-lien">
+                  <span class="avatar petit" aria-hidden="true">{{ initiales(i.etudiantPrenom, i.etudiantNom) }}</span>
+                  <span class="principal">
+                    <strong>{{ i.etudiantPrenom }} {{ i.etudiantNom }}</strong>
+                    <span class="secondaire">{{ i.formationTitre }}</span>
+                  </span>
+                  <span class="cote">
+                    <span class="badge" [class.vert]="i.statut === 'ACTIVE'" [class.gris]="i.statut === 'ANNULEE'">
+                      {{ i.statut === 'ACTIVE' ? 'Active' : 'Annulée' }}
+                    </span>
+                    <span class="secondaire">{{ i.dateInscription | date: 'd MMM' }}</span>
+                  </span>
+                </a>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="vide">Aucune inscription pour le moment.</p>
+        }
+      </article>
+    </div>
+
+    <a class="vers-statistiques" routerLink="/admin/statistiques">
+      <lucide-icon [img]="icones.ChartColumn" [size]="18" /> Voir toutes les statistiques
+      <lucide-icon [img]="icones.ArrowRight" [size]="16" />
+    </a>
+  } @else {
+    <div class="squelette" aria-busy="true" aria-label="Chargement du tableau de bord">
+      @for (i of [1, 2, 3]; track i) { <div class="barre"></div> }
+    </div>
+  }
+</section>
