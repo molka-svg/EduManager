@@ -12,10 +12,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
  * Transforme les exceptions en réponses JSON claires.
@@ -70,6 +72,20 @@ public class GestionnaireErreurs {
     ResponseEntity<ErreurApi> nonAuthentifie(AuthenticationException e) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(ErreurApi.de(401, "Veuillez vous reconnecter."));
+    }
+
+    /** Adresse inconnue : 404 plutôt qu'une erreur 500 trompeuse. */
+    @ExceptionHandler(NoResourceFoundException.class)
+    ResponseEntity<ErreurApi> adresseInconnue(NoResourceFoundException e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ErreurApi.de(404, "Cette adresse n'existe pas."));
+    }
+
+    /** Méthode HTTP non prévue sur cette adresse (DELETE au lieu de PATCH...). */
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    ResponseEntity<ErreurApi> methodeNonPrevue(HttpRequestMethodNotSupportedException e) {
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
+                .body(ErreurApi.de(405, "Cette action n'est pas disponible à cette adresse."));
     }
 
     @ExceptionHandler(Exception.class)
