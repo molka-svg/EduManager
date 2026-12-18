@@ -1,7 +1,7 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Award, CircleAlert, LucideAngularModule, RefreshCw } from 'lucide-angular';
+import { Award, CircleAlert, FileDown, LoaderCircle, LucideAngularModule, RefreshCw } from 'lucide-angular';
 
 import {
   FormationNotee,
@@ -11,6 +11,9 @@ import {
 } from '../../../core/etudiant/espace-etudiant.models';
 import { EspaceEtudiantService } from '../../../core/etudiant/espace-etudiant.service';
 import { messageErreur } from '../../../core/erreurs';
+import { AuthService } from '../../../core/auth/auth.service';
+import { NotificationService } from '../../../core/notification/notification.service';
+import { nomReleve } from '../../../core/telechargement.service';
 
 /**
  * Mes notes et ma moyenne (BF-54) : pour chaque formation suivie, la note de chaque étape avec son
@@ -24,8 +27,11 @@ import { messageErreur } from '../../../core/erreurs';
 })
 export class MesNotes {
   private readonly api = inject(EspaceEtudiantService);
+  private readonly auth = inject(AuthService);
+  private readonly notifications = inject(NotificationService);
 
-  protected readonly icones = { Award, CircleAlert, RefreshCw };
+  protected readonly icones = { Award, CircleAlert, FileDown, LoaderCircle, RefreshCw };
+  protected readonly telechargementEnCours = signal(false);
   protected readonly libelleResultat = LIBELLE_RESULTAT;
   protected readonly notes = signal<MesNotesDto | null>(null);
   protected readonly erreur = signal<string | null>(null);
@@ -45,6 +51,20 @@ export class MesNotes {
     this.api.mesNotes().subscribe({
       next: (n) => this.notes.set(n),
       error: (e) => this.erreur.set(messageErreur(e)),
+    });
+  }
+
+  /** BF-71 : télécharge le relevé de notes en PDF (mêmes notes et moyennes que cette page). */
+  protected telechargerReleve(): void {
+    if (this.telechargementEnCours()) return;
+    const moi = this.auth.utilisateur();
+    this.telechargementEnCours.set(true);
+    this.api.releve(nomReleve(moi?.prenom ?? '', moi?.nom ?? '')).subscribe({
+      next: () => this.telechargementEnCours.set(false),
+      error: (e) => {
+        this.telechargementEnCours.set(false);
+        this.notifications.erreur(messageErreur(e));
+      },
     });
   }
 

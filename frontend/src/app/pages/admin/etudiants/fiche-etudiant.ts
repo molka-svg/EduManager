@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   BookOpen,
   CircleAlert,
+  FileDown,
   KeyRound,
   LoaderCircle,
   LucideAngularModule,
@@ -17,6 +18,7 @@ import { FicheEtudiant as Fiche } from '../../../core/admin/etudiants.models';
 import { EtudiantsService } from '../../../core/admin/etudiants.service';
 import { messageErreur } from '../../../core/erreurs';
 import { NotificationService } from '../../../core/notification/notification.service';
+import { nomReleve } from '../../../core/telechargement.service';
 import { Modale } from '../../../shared/modale/modale';
 import { EtudiantEnregistre, FormulaireEtudiant } from './formulaire-etudiant';
 
@@ -35,7 +37,8 @@ export class FicheEtudiant {
   /** :id de l'URL (withComponentInputBinding) */
   readonly id = input.required<string>();
 
-  protected readonly icones = { ArrowLeft, BookOpen, CircleAlert, KeyRound, LoaderCircle, Pencil, RefreshCw, Trash2 };
+  protected readonly icones = { ArrowLeft, BookOpen, CircleAlert, FileDown, KeyRound, LoaderCircle, Pencil, RefreshCw, Trash2 };
+  protected readonly telechargementEnCours = signal(false);
   protected readonly fiche = signal<Fiche | null>(null);
   protected readonly erreur = signal<string | null>(null);
   protected readonly introuvable = signal(false);
@@ -66,6 +69,20 @@ export class FicheEtudiant {
   protected initiales(): string {
     const e = this.fiche()?.etudiant;
     return e ? `${e.prenom[0] ?? ''}${e.nom[0] ?? ''}`.toUpperCase() : '';
+  }
+
+  /** BF-71 : relevé de notes de cet étudiant en PDF. */
+  protected telechargerReleve(): void {
+    const e = this.fiche()?.etudiant;
+    if (!e || this.telechargementEnCours()) return;
+    this.telechargementEnCours.set(true);
+    this.api.releve(e.id, nomReleve(e.prenom, e.nom)).subscribe({
+      next: () => this.telechargementEnCours.set(false),
+      error: (err) => {
+        this.telechargementEnCours.set(false);
+        this.notifications.erreur(messageErreur(err));
+      },
+    });
   }
 
   protected fermer(): void {

@@ -282,6 +282,11 @@ public class EspaceEtudiantService {
         return notesDe(etudiantId);
     }
 
+    /** Notes d'un étudiant désigné par son profil (relevé PDF demandé par l'administration). */
+    public MesNotes notesEtudiant(ObjectId etudiantId) {
+        return notesDe(etudiantId);
+    }
+
     /**
      * Notes des inscriptions ACTIVES, étape par étape. La note d'une étape est retrouvée par son code
      * (inscriptions.notes[].etape = formations.etapes[].code).
