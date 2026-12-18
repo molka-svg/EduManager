@@ -19,6 +19,7 @@
     color: var(--violet-500);
   }
   .sous-titre { margin: 0; color: var(--texte-doux); max-width: 60ch; }
+  .actions-entete { display: flex; gap: .6rem; flex-wrap: wrap; }
 
   /* ---------- Pastilles de résumé (aussi filtres rapides) ---------- */
   .resume {

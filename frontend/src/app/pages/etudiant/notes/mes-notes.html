@@ -5,6 +5,13 @@
       <h1>Mes notes</h1>
       <p class="sous-titre">Vos résultats étape par étape et votre moyenne générale.</p>
     </div>
+    @if (notes()) {
+      <button type="button" class="btn btn-secondaire" (click)="telechargerReleve()" [disabled]="telechargementEnCours()">
+        <lucide-icon [img]="telechargementEnCours() ? icones.LoaderCircle : icones.FileDown" [size]="18"
+                     [class.tourne]="telechargementEnCours()" />
+        Télécharger mon relevé (PDF)
+      </button>
+    }
   </header>
 
   @if (erreur(); as e) {

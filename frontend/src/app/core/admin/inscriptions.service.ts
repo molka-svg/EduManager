@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { API_URL } from '../api.config';
+import { TelechargementService, nomAvecDate } from '../telechargement.service';
 import { PageReponse } from './commun.models';
 import { FiltresInscriptions, FormationOption, Inscription, StatsInscriptions } from './inscriptions.models';
 
@@ -10,15 +11,26 @@ import { FiltresInscriptions, FormationOption, Inscription, StatsInscriptions } 
 @Injectable({ providedIn: 'root' })
 export class InscriptionsService {
   private readonly http = inject(HttpClient);
+  private readonly telechargements = inject(TelechargementService);
   private readonly url = `${API_URL}/admin/inscriptions`;
 
   lister(f: FiltresInscriptions): Observable<PageReponse<Inscription>> {
-    let params = new HttpParams().set('page', f.page).set('taille', f.taille);
+    const params = this.parametres(f).set('page', f.page).set('taille', f.taille);
+    return this.http.get<PageReponse<Inscription>>(this.url, { params });
+  }
+
+  /** BF-70 : export CSV de la liste, avec les filtres affichés (toutes les pages). */
+  exporter(f: FiltresInscriptions): Observable<void> {
+    return this.telechargements.telecharger(`${this.url}/export`, nomAvecDate('inscriptions', 'csv'), this.parametres(f));
+  }
+
+  private parametres(f: FiltresInscriptions): HttpParams {
+    let params = new HttpParams();
     if (f.recherche.trim()) params = params.set('recherche', f.recherche.trim());
     if (f.formationId) params = params.set('formationId', f.formationId);
     if (f.etudiantId) params = params.set('etudiantId', f.etudiantId);
     if (f.statut) params = params.set('statut', f.statut);
-    return this.http.get<PageReponse<Inscription>>(this.url, { params });
+    return params;
   }
 
   stats(): Observable<StatsInscriptions> {

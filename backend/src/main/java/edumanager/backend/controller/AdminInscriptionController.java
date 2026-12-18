@@ -20,12 +20,14 @@ import edumanager.backend.dto.inscription.InscriptionLigne;
 import edumanager.backend.dto.inscription.InscriptionRequest;
 import edumanager.backend.dto.inscription.InscriptionsStats;
 import edumanager.backend.model.StatutInscription;
+import edumanager.backend.service.ExportService;
 import edumanager.backend.service.InscriptionService;
 import jakarta.validation.Valid;
 
 /**
  * Gestion des inscriptions par l'administrateur (BF-40 à BF-46).
  *  GET   /api/admin/inscriptions                 liste (recherche, formationId, etudiantId, statut, page, taille)
+ *  GET   /api/admin/inscriptions/export          export CSV de la liste filtrée (BF-70)
  *  GET   /api/admin/inscriptions/stats           compteurs
  *  GET   /api/admin/inscriptions/formations      formations proposées (places restantes)
  *  POST  /api/admin/inscriptions                 inscrire un étudiant
@@ -37,9 +39,11 @@ import jakarta.validation.Valid;
 public class AdminInscriptionController {
 
     private final InscriptionService service;
+    private final ExportService exports;
 
-    public AdminInscriptionController(InscriptionService service) {
+    public AdminInscriptionController(InscriptionService service, ExportService exports) {
         this.service = service;
+        this.exports = exports;
     }
 
     @GetMapping
@@ -50,6 +54,15 @@ public class AdminInscriptionController {
                                                 @RequestParam(defaultValue = "0") int page,
                                                 @RequestParam(defaultValue = "10") int taille) {
         return service.lister(recherche, formationId, etudiantId, statut, page, taille);
+    }
+
+    /** Export CSV avec les mêmes filtres que la liste (BF-70). */
+    @GetMapping("/export")
+    public ResponseEntity<byte[]> exporter(@RequestParam(required = false) String recherche,
+                                           @RequestParam(required = false) String formationId,
+                                           @RequestParam(required = false) String etudiantId,
+                                           @RequestParam(required = false) StatutInscription statut) {
+        return Telechargement.csv("inscriptions", exports.inscriptions(recherche, formationId, etudiantId, statut));
     }
 
     @GetMapping("/stats")

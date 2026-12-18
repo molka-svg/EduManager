@@ -7,6 +7,7 @@ import {
   ChevronRight,
   CircleAlert,
   ClipboardList,
+  Download,
   LoaderCircle,
   LucideAngularModule,
   Plus,
@@ -47,9 +48,10 @@ export class Inscriptions extends ListeGestion<Inscription, FiltresInscriptions>
   private readonly notifications = inject(NotificationService);
 
   protected readonly icones = {
-    Ban, ChevronLeft, ChevronRight, CircleAlert, ClipboardList, LoaderCircle, Plus, RefreshCw, Search,
+    Ban, ChevronLeft, ChevronRight, CircleAlert, ClipboardList, Download, LoaderCircle, Plus, RefreshCw, Search,
   };
   protected readonly stats = signal<StatsInscriptions | null>(null);
+  protected readonly exportEnCours = signal(false);
   protected readonly formations = signal<FormationOption[]>([]);
   /** Formations groupées par catégorie pour le filtre */
   protected readonly categories = computed(() => {
@@ -72,6 +74,22 @@ export class Inscriptions extends ListeGestion<Inscription, FiltresInscriptions>
 
   protected override requete(f: FiltresInscriptions) {
     return this.api.lister(f);
+  }
+
+  /** BF-70 : télécharge la liste filtrée (toutes les pages) au format CSV. */
+  protected exporter(): void {
+    if (this.exportEnCours()) return;
+    this.exportEnCours.set(true);
+    this.api.exporter(this.filtres()).subscribe({
+      next: () => {
+        this.exportEnCours.set(false);
+        this.notifications.succes('La liste des inscriptions a été exportée.');
+      },
+      error: (e) => {
+        this.exportEnCours.set(false);
+        this.notifications.erreur(messageErreur(e));
+      },
+    });
   }
 
   /** Compteurs et places restantes changent à chaque inscription ou annulation. */

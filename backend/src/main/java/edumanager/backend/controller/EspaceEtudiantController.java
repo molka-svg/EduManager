@@ -24,6 +24,7 @@ import edumanager.backend.dto.espaceetudiant.MonInscription;
 import edumanager.backend.dto.espaceetudiant.NouvelleInscriptionRequest;
 import edumanager.backend.dto.espaceetudiant.TableauDeBordEtudiant;
 import edumanager.backend.service.EspaceEtudiantService;
+import edumanager.backend.service.ReleveService;
 import jakarta.validation.Valid;
 
 /**
@@ -37,6 +38,7 @@ import jakarta.validation.Valid;
  *  POST  /api/etudiant/inscriptions                     m'inscrire à une formation (BF-40 à BF-42)
  *  PATCH /api/etudiant/inscriptions/{id}/annulation     annuler mon inscription (BF-43, RG-10)
  *  GET   /api/etudiant/notes                            mes notes et ma moyenne générale (BF-54)
+ *  GET   /api/etudiant/notes/releve                     mon relevé de notes en PDF (BF-71)
  */
 @RestController
 @RequestMapping("/api/etudiant")
@@ -44,9 +46,11 @@ import jakarta.validation.Valid;
 public class EspaceEtudiantController {
 
     private final EspaceEtudiantService service;
+    private final ReleveService releves;
 
-    public EspaceEtudiantController(EspaceEtudiantService service) {
+    public EspaceEtudiantController(EspaceEtudiantService service, ReleveService releves) {
         this.service = service;
+        this.releves = releves;
     }
 
     @GetMapping("/tableau-de-bord")
@@ -99,5 +103,11 @@ public class EspaceEtudiantController {
     @GetMapping("/notes")
     public MesNotes mesNotes(@AuthenticationPrincipal Jwt jeton) {
         return service.mesNotes(jeton.getSubject());
+    }
+
+    @GetMapping("/notes/releve")
+    public ResponseEntity<byte[]> releve(@AuthenticationPrincipal Jwt jeton) {
+        ReleveService.Releve r = releves.duCompte(jeton.getSubject());
+        return Telechargement.pdf(r.nomFichier(), r.contenu());
     }
 }

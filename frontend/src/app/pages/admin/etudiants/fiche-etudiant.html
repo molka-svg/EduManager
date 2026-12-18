@@ -44,6 +44,11 @@
         </p>
       </div>
       <div class="boutons-fiche">
+        <button type="button" class="btn btn-secondaire" (click)="telechargerReleve()" [disabled]="telechargementEnCours()"
+                title="Relevé de notes de l'étudiant au format PDF">
+          <lucide-icon [img]="telechargementEnCours() ? icones.LoaderCircle : icones.FileDown" [size]="16"
+                       [class.tourne]="telechargementEnCours()" /> Relevé PDF
+        </button>
         <button type="button" class="btn btn-secondaire" (click)="fenetre.set('modification')">
           <lucide-icon [img]="icones.Pencil" [size]="16" /> Modifier
         </button>

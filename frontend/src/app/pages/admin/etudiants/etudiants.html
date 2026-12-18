@@ -5,9 +5,16 @@
       <h1>Étudiants</h1>
       <p class="sous-titre">Inscrivez de nouveaux étudiants, tenez leurs fiches à jour et retrouvez-les en quelques lettres.</p>
     </div>
-    <button type="button" class="btn btn-primaire" (click)="ouvrirAjout()">
-      <lucide-icon [img]="icones.Plus" [size]="18" /> Nouvel étudiant
-    </button>
+    <div class="actions-entete">
+      <button type="button" class="btn btn-secondaire" (click)="exporter()" [disabled]="exportEnCours()"
+              title="Télécharger la liste affichée (filtres compris) au format CSV, lisible dans Excel">
+        <lucide-icon [img]="exportEnCours() ? icones.LoaderCircle : icones.Download" [size]="18" [class.tourne]="exportEnCours()" />
+        Exporter en CSV
+      </button>
+      <button type="button" class="btn btn-primaire" (click)="ouvrirAjout()">
+        <lucide-icon [img]="icones.Plus" [size]="18" /> Nouvel étudiant
+      </button>
+    </div>
   </header>
 
   @let s = stats();

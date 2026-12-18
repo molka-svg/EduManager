@@ -5,6 +5,7 @@ import {
   ChevronLeft,
   ChevronRight,
   CircleAlert,
+  Download,
   Eye,
   GraduationCap,
   LoaderCircle,
@@ -43,10 +44,12 @@ export class Etudiants extends ListeGestion<Etudiant, FiltresEtudiants> {
   private readonly notifications = inject(NotificationService);
 
   protected readonly icones = {
-    ChevronLeft, ChevronRight, CircleAlert, Eye, GraduationCap, LoaderCircle, Pencil, Plus, RefreshCw, Search, Trash2,
+    ChevronLeft, ChevronRight, CircleAlert, Download, Eye, GraduationCap, LoaderCircle, Pencil, Plus, RefreshCw, Search,
+    Trash2,
   };
   protected readonly niveaux = NIVEAUX;
   protected readonly stats = signal<StatsEtudiants | null>(null);
+  protected readonly exportEnCours = signal(false);
 
   protected readonly fenetre = signal<Fenetre | null>(null);
   protected readonly suppressionEnCours = signal(false);
@@ -63,6 +66,22 @@ export class Etudiants extends ListeGestion<Etudiant, FiltresEtudiants> {
 
   protected override aChaqueChargement(): void {
     this.api.stats().subscribe({ next: (s) => this.stats.set(s), error: () => {} });
+  }
+
+  /** BF-70 : télécharge la liste filtrée (toutes les pages) au format CSV. */
+  protected exporter(): void {
+    if (this.exportEnCours()) return;
+    this.exportEnCours.set(true);
+    this.api.exporter(this.filtres()).subscribe({
+      next: () => {
+        this.exportEnCours.set(false);
+        this.notifications.succes('La liste des étudiants a été exportée.');
+      },
+      error: (e) => {
+        this.exportEnCours.set(false);
+        this.notifications.erreur(messageErreur(e));
+      },
+    });
   }
 
   protected filtrerNiveau(niveau: string): void {

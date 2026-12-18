@@ -1,7 +1,9 @@
-# Base de données MongoDB du projet EduManager
-# Démarrer : docker compose up -d
-# Arrêter  : docker compose down        (les données sont conservées)
-# Réinitialiser : docker compose down -v (efface tout, les scripts de db/ seront rejoués)
+# Application EduManager complète : MongoDB + backend Spring Boot + frontend Angular
+#
+# Tout lancer        : docker compose up -d --build   puis ouvrir http://localhost:4200
+# Base seule (dev)   : docker compose up -d mongo      (backend et frontend lancés depuis l'IDE)
+# Arrêter            : docker compose down             (les données sont conservées)
+# Réinitialiser      : docker compose down -v          (efface tout, les scripts de db/ seront rejoués)
 
 services:
   mongo:
@@ -21,6 +23,39 @@ services:
       - mongo-data:/data/db
       # Scripts exécutés automatiquement au premier démarrage (ordre alphabétique)
       - ./db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  backend:
+    build: ./backend
+    container_name: edumanager-backend
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      # "mongo" est le nom du service : les conteneurs se joignent par leur nom sur le réseau Docker
+      MONGODB_URI: mongodb://${MONGO_ROOT_USER:-molka}:${MONGO_ROOT_PASSWORD:-molka}@mongo:27017/edumanager?authSource=admin
+      # Origine du frontend autorisée par le CORS
+      CORS_ORIGINS: http://localhost:4200
+      # Clé de signature des jetons : à définir dans .env en production (sinon valeur de développement)
+      JWT_SECRET: ${JWT_SECRET:-Y9l1M1hhmHg8hAgn7uqrMZbKzHUokC5pWw1+Ku77d00MYGpZ5ZoIOpmrl+ARvGlZ}
+
+  frontend:
+    build: ./frontend
+    container_name: edumanager-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      # Même adresse qu'en développement : http://localhost:4200
+      - "4200:80"
 
 volumes:
   mongo-data:

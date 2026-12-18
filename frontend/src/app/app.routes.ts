@@ -17,6 +17,7 @@ const PAGES: Record<string, Route['loadComponent']> = {
   '/admin/comptes': () => import('./pages/admin/comptes/comptes').then((m) => m.Comptes),
   '/admin/etudiants': () => import('./pages/admin/etudiants/etudiants').then((m) => m.Etudiants),
   '/admin/formateurs': () => import('./pages/admin/formateurs/formateurs').then((m) => m.Formateurs),
+  '/admin/formations': () => import('./pages/admin/formations/formations').then((m) => m.Formations),
   '/admin/inscriptions': () => import('./pages/admin/inscriptions/inscriptions').then((m) => m.Inscriptions),
   '/admin/statistiques': () => import('./pages/admin/statistiques/statistiques').then((m) => m.Statistiques),
   '/etudiant/catalogue': () => import('./pages/etudiant/catalogue/catalogue').then((m) => m.Catalogue),
@@ -26,6 +27,7 @@ const PAGES: Record<string, Route['loadComponent']> = {
 
 /** Tableau de bord propre à un rôle. Les autres rôles gardent la page d'accueil commune. */
 const TABLEAUX_DE_BORD: Partial<Record<Role, Route['loadComponent']>> = {
+  ADMIN: () => import('./pages/admin/tableau-de-bord/tableau-de-bord').then((m) => m.TableauDeBordAdmin),
   ETUDIANT: () => import('./pages/etudiant/tableau-de-bord/tableau-de-bord').then((m) => m.TableauDeBordEtudiant),
   FORMATEUR: () => import('./pages/formateur/tableau-de-bord/tableau-de-bord').then((m) => m.TableauDeBordFormateur),
 };
@@ -42,6 +44,11 @@ const PAGES_DETAIL: Partial<Record<Role, Routes>> = {
       path: 'formateurs/:id',
       title: 'Fiche formateur · EduManager',
       loadComponent: () => import('./pages/admin/formateurs/fiche-formateur').then((m) => m.FicheFormateur),
+    },
+    {
+      path: 'formations/:id',
+      title: 'Fiche formation · EduManager',
+      loadComponent: () => import('./pages/admin/formations/fiche-formation').then((m) => m.FicheFormation),
     },
   ],
   ETUDIANT: [

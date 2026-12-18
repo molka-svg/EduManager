@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 
 import { PageReponse } from '../admin/commun.models';
 import { API_URL } from '../api.config';
+import { TelechargementService } from '../telechargement.service';
 import {
   FiltresCatalogue,
   FormationCatalogue,
@@ -20,7 +21,13 @@ import {
 @Injectable({ providedIn: 'root' })
 export class EspaceEtudiantService {
   private readonly http = inject(HttpClient);
+  private readonly telechargements = inject(TelechargementService);
   private readonly url = `${API_URL}/etudiant`;
+
+  /** BF-71 : mon relevé de notes en PDF. */
+  releve(nomFichier: string): Observable<void> {
+    return this.telechargements.telecharger(`${this.url}/notes/releve`, nomFichier);
+  }
 
   tableauDeBord(): Observable<TableauDeBordEtudiant> {
     return this.http.get<TableauDeBordEtudiant>(`${this.url}/tableau-de-bord`);
