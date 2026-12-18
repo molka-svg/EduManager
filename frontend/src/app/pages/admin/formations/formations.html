@@ -1,0 +1,299 @@
+<section class="gestion apparition">
+  <header class="entete">
+    <div>
+      <p class="surtitre">Administration</p>
+      <h1>Formations</h1>
+      <p class="sous-titre">Le catalogue de l'école : créez les formations, confiez-les à un formateur et suivez leur remplissage.</p>
+    </div>
+    <button type="button" class="btn btn-primaire" (click)="ouvrirAjout()">
+      <lucide-icon [img]="icones.Plus" [size]="18" /> Nouvelle formation
+    </button>
+  </header>
+
+  @let s = stats();
+  @let f = filtres();
+  <div class="resume" role="group" aria-label="Filtres rapides">
+    <button type="button" class="pastille" [class.active]="!f.statut" (click)="filtrerStatut('')">
+      <span class="valeur">{{ s?.total ?? '–' }}</span><span class="libelle">Toutes les formations</span>
+    </button>
+    <button type="button" class="pastille miel" [class.active]="f.statut === 'OUVERTE'" (click)="filtrerStatut('OUVERTE')">
+      <span class="valeur">{{ s?.ouvertes ?? '–' }}</span><span class="libelle">Ouvertes</span>
+    </button>
+    <button type="button" class="pastille peche" [class.active]="f.statut === 'COMPLETE'" (click)="filtrerStatut('COMPLETE')">
+      <span class="valeur">{{ s?.completes ?? '–' }}</span><span class="libelle">Complètes</span>
+    </button>
+    <button type="button" class="pastille gris" [class.active]="f.statut === 'ARCHIVEE'" (click)="filtrerStatut('ARCHIVEE')">
+      <span class="valeur">{{ s?.archivees ?? '–' }}</span><span class="libelle">Archivées</span>
+    </button>
+    <div class="pastille info" aria-live="polite">
+      <span class="valeur">{{ s?.aVenir ?? '–' }}</span>
+      <span class="libelle">À venir · {{ s?.categories?.length ?? 0 }} catégories</span>
+    </div>
+  </div>
+
+  <div class="carte liste">
+    <div class="outils">
+      <label class="recherche saisie">
+        <span class="sr-only">Rechercher une formation</span>
+        <lucide-icon class="icone-gauche" [img]="icones.Search" [size]="18" />
+        <input type="search" placeholder="Titre, mot-clé ou catégorie…" [value]="f.recherche"
+               (input)="rechercher($any($event.target).value)" />
+      </label>
+      <label class="saisie filtre">
+        <span class="sr-only">Filtrer par catégorie</span>
+        <select [value]="f.categorie" (change)="filtrer({ categorie: $any($event.target).value })">
+          <option value="">Toutes les catégories</option>
+          @for (c of s?.categories ?? []; track c) { <option [value]="c">{{ c }}</option> }
+        </select>
+      </label>
+      <label class="saisie filtre">
+        <span class="sr-only">Trier</span>
+        <select [value]="f.tri" (change)="trier($any($event.target).value)">
+          @for (t of tris; track t.valeur) { <option [value]="t.valeur">{{ t.libelle }}</option> }
+        </select>
+      </label>
+      <button type="button" class="btn btn-fantome" (click)="filtresAvances.set(!filtresAvances())"
+              [attr.aria-expanded]="filtresAvances()" aria-controls="filtres-avances">
+        <lucide-icon [img]="icones.SlidersHorizontal" [size]="16" /> Plus de filtres
+      </button>
+      @if (filtresActifs()) {
+        <button type="button" class="btn btn-fantome" (click)="reinitialiserFiltres()">Effacer les filtres</button>
+      }
+    </div>
+
+    @if (filtresAvances()) {
+      <div class="outils avances" id="filtres-avances">
+        <label class="saisie filtre large">
+          <span class="sr-only">Filtrer par formateur</span>
+          <select [value]="f.formateurId" (change)="filtrer({ formateurId: $any($event.target).value })">
+            <option value="">Tous les formateurs</option>
+            @for (fo of formateurs(); track fo.id) { <option [value]="fo.id">{{ fo.prenom }} {{ fo.nom }}</option> }
+          </select>
+        </label>
+        <label class="champ-court">
+          <span>Prix de</span>
+          <span class="saisie"><input type="number" min="0" step="50" placeholder="0" [value]="f.prixMin"
+                 (change)="filtrerPrix('prixMin', $any($event.target).value)" aria-label="Prix minimum" /></span>
+        </label>
+        <label class="champ-court">
+          <span>à</span>
+          <span class="saisie"><input type="number" min="0" step="50" placeholder="max" [value]="f.prixMax"
+                 (change)="filtrerPrix('prixMax', $any($event.target).value)" aria-label="Prix maximum" /></span>
+          <span>€</span>
+        </label>
+        <label class="champ-court">
+          <span>Début du</span>
+          <span class="saisie"><input type="date" [value]="f.debutDu" (change)="filtrer({ debutDu: $any($event.target).value })"
+                 aria-label="Début après le" /></span>
+        </label>
+        <label class="champ-court">
+          <span>au</span>
+          <span class="saisie"><input type="date" [value]="f.debutAu" (change)="filtrer({ debutAu: $any($event.target).value })"
+                 aria-label="Début avant le" /></span>
+        </label>
+      </div>
+    }
+
+    @if (erreurChargement(); as erreur) {
+      <div class="etat">
+        <lucide-icon [img]="icones.CircleAlert" [size]="32" />
+        <p>{{ erreur }}</p>
+        <button type="button" class="btn btn-secondaire" (click)="charger()">
+          <lucide-icon [img]="icones.RefreshCw" [size]="16" /> Réessayer
+        </button>
+      </div>
+    } @else if (page(); as p) {
+      @if (p.contenu.length === 0) {
+        <div class="etat">
+          <lucide-icon [img]="filtresActifs() ? icones.Search : icones.LibraryBig" [size]="32" />
+          @if (filtresActifs()) {
+            <p>Aucune formation ne correspond à votre recherche.</p>
+            <button type="button" class="btn btn-secondaire" (click)="reinitialiserFiltres()">Effacer les filtres</button>
+          } @else {
+            <p>Aucune formation pour le moment.</p>
+            <button type="button" class="btn btn-primaire" (click)="ouvrirAjout()">
+              <lucide-icon [img]="icones.Plus" [size]="16" /> Créer la première
+            </button>
+          }
+        </div>
+      } @else {
+        <div class="tableau" [class.attenue]="chargement()" [attr.aria-busy]="chargement()">
+          <div class="ligne entetes" aria-hidden="true">
+            <span>Formation</span><span>Formateur</span><span>Dates</span><span>Remplissage</span><span>Prix</span>
+            <span>Statut</span><span class="a-droite">Actions</span>
+          </div>
+          <ul role="list">
+            @for (fo of p.contenu; track fo.id) {
+              <li class="ligne" [class.desactive]="fo.statut === 'ARCHIVEE'">
+                <a class="colonne attenuable titre" [routerLink]="['/admin/formations', fo.id]">
+                  <strong>{{ fo.titre }}</strong>
+                  <span class="detail">{{ fo.categorie }} · {{ fo.duree }} h · {{ fo.nbEtapes }} étape{{ fo.nbEtapes > 1 ? 's' : '' }}</span>
+                </a>
+                <div class="colonne attenuable">
+                  <span class="etiquette-mobile">Formateur</span>
+                  <span class="texte-coupe">{{ fo.formateurNom ?? '—' }}</span>
+                </div>
+                <div class="colonne attenuable">
+                  <span class="etiquette-mobile">Dates</span>
+                  <span class="sans-coupure">{{ fo.dateDebut | date: 'd MMM y' }}</span>
+                  <span class="detail">au {{ fo.dateFin | date: 'd MMM y' }}</span>
+                </div>
+                <div class="colonne attenuable">
+                  <span class="etiquette-mobile">Remplissage</span>
+                  <div class="remplissage">
+                    <div class="jauge" [class.pleine]="fo.nbInscrits >= fo.capaciteMax" role="meter"
+                         [attr.aria-valuenow]="fo.nbInscrits" aria-valuemin="0" [attr.aria-valuemax]="fo.capaciteMax"
+                         [attr.aria-label]="'Places occupées : ' + fo.nbInscrits + ' sur ' + fo.capaciteMax">
+                      <span [style.width.%]="taux(fo)"></span>
+                    </div>
+                    <span class="detail">{{ fo.nbInscrits }}/{{ fo.capaciteMax }}</span>
+                  </div>
+                </div>
+                <div class="colonne attenuable">
+                  <span class="etiquette-mobile">Prix</span>
+                  <span class="prix">{{ fo.prix | number: '1.0-2' }} €</span>
+                </div>
+                <div>
+                  <span class="badge" [class.vert]="fo.statut === 'OUVERTE'" [class.peche]="fo.statut === 'COMPLETE'"
+                        [class.gris]="fo.statut === 'ARCHIVEE'">{{ libelleStatut[fo.statut] }}</span>
+                  @if (fo.commencee && fo.statut !== 'ARCHIVEE') { <span class="detail bloc">Commencée</span> }
+                </div>
+                <div class="actions">
+                  <a class="action" [routerLink]="['/admin/formations', fo.id]" [attr.aria-label]="'Fiche de ' + fo.titre" title="Voir la fiche">
+                    <lucide-icon [img]="icones.Eye" [size]="17" />
+                  </a>
+                  <button type="button" class="action" (click)="ouvrirModification(fo)" [attr.aria-label]="'Modifier ' + fo.titre" title="Modifier">
+                    <lucide-icon [img]="icones.Pencil" [size]="17" />
+                  </button>
+                  @if (fo.statut === 'ARCHIVEE') {
+                    <button type="button" class="action succes" (click)="desarchiver(fo)" [disabled]="actionEnCours()"
+                            [attr.aria-label]="'Remettre ' + fo.titre + ' au catalogue'" title="Remettre au catalogue">
+                      <lucide-icon [img]="icones.ArchiveRestore" [size]="17" />
+                    </button>
+                  } @else {
+                    <button type="button" class="action" (click)="ouvrirArchivage(fo)"
+                            [attr.aria-label]="'Archiver ' + fo.titre" title="Archiver">
+                      <lucide-icon [img]="icones.Archive" [size]="17" />
+                    </button>
+                  }
+                  <button type="button" class="action danger" (click)="ouvrirSuppression(fo)" [attr.aria-label]="'Supprimer ' + fo.titre"
+                          [title]="fo.nbInscriptionsTotal > 0 ? 'Formation avec inscriptions : archivage proposé' : 'Supprimer'">
+                    <lucide-icon [img]="icones.Trash2" [size]="17" />
+                  </button>
+                </div>
+              </li>
+            }
+          </ul>
+        </div>
+
+        <footer class="pagination">
+          <label class="taille">
+            Lignes par page
+            <select [value]="'' + f.taille" (change)="changerTaille($any($event.target).value)">
+              <option value="10">10</option>
+              <option value="20">20</option>
+              <option value="50">50</option>
+            </select>
+          </label>
+          <span class="plage" aria-live="polite">{{ plage() }}</span>
+          <div class="fleches">
+            <button type="button" class="action" [disabled]="p.page === 0 || chargement()" (click)="allerPage(p.page - 1)" aria-label="Page précédente">
+              <lucide-icon [img]="icones.ChevronLeft" [size]="18" />
+            </button>
+            <button type="button" class="action" [disabled]="p.page + 1 >= p.totalPages || chargement()" (click)="allerPage(p.page + 1)" aria-label="Page suivante">
+              <lucide-icon [img]="icones.ChevronRight" [size]="18" />
+            </button>
+          </div>
+        </footer>
+      }
+    } @else {
+      <div class="squelette" aria-busy="true" aria-label="Chargement des formations">
+        @for (i of [1, 2, 3, 4]; track i) { <div class="barre"></div> }
+      </div>
+    }
+  </div>
+</section>
+
+<!-- Création / modification (BF-31, BF-32, BF-55) -->
+<app-modale [ouverte]="!!fenFormulaire()" [large]="true" (fermer)="fermer()"
+            [titre]="fenFormulaire()?.formation ? 'Modifier la formation' : 'Nouvelle formation'">
+  @if (fenFormulaire(); as fen) {
+    <app-formulaire-formation [formationId]="fen.formation?.id ?? null" [categories]="stats()?.categories ?? []"
+                              (enregistre)="apresEnregistrement($event)" (annule)="fermer()" />
+  }
+</app-modale>
+
+<!-- Suppression contrôlée (BF-33, RG-09) -->
+<app-modale [ouverte]="!!fenSuppression()" (fermer)="fermer()"
+            [titre]="(fenSuppression()?.formation?.nbInscriptionsTotal ?? 0) > 0 ? 'Suppression impossible' : 'Supprimer cette formation ?'">
+  @if (fenSuppression(); as fen) {
+    @let fo = fen.formation;
+    @if (fo.nbInscriptionsTotal > 0) {
+      <div class="confirmation">
+        <span class="icone-danger" aria-hidden="true"><lucide-icon [img]="icones.CircleAlert" [size]="24" /></span>
+        <p class="texte-fenetre">
+          <strong>{{ fo.titre }}</strong> a <strong>{{ fo.nbInscriptionsTotal }} inscription{{ fo.nbInscriptionsTotal > 1 ? 's' : '' }}</strong>
+          ({{ fo.nbInscrits }} active{{ fo.nbInscrits > 1 ? 's' : '' }}). La supprimer effacerait l'historique et les notes des étudiants.
+          @if (fo.statut === 'ARCHIVEE') {
+            Elle est déjà archivée : elle n'apparaît plus dans le catalogue.
+          } @else {
+            Vous pouvez l'<strong>archiver</strong> : elle disparaît du catalogue et n'accepte plus d'inscriptions, mais tout est conservé.
+          }
+        </p>
+      </div>
+      @if (erreurAction(); as m) {
+        <div class="alerte alerte-erreur" role="alert"><lucide-icon [img]="icones.CircleAlert" [size]="18" /> {{ m }}</div>
+      }
+      <div class="boutons">
+        <button type="button" class="btn btn-fantome" (click)="fermer()" [disabled]="actionEnCours()">Fermer</button>
+        @if (fo.statut !== 'ARCHIVEE') {
+          <button type="button" class="btn btn-primaire" (click)="confirmerArchivage(fo)" [disabled]="actionEnCours()">
+            @if (actionEnCours()) { <lucide-icon class="tourne" [img]="icones.LoaderCircle" [size]="18" /> }
+            <lucide-icon [img]="icones.Archive" [size]="16" /> Archiver la formation
+          </button>
+        }
+      </div>
+    } @else {
+      <div class="confirmation">
+        <span class="icone-danger" aria-hidden="true"><lucide-icon [img]="icones.Trash2" [size]="24" /></span>
+        <p class="texte-fenetre">
+          <strong>{{ fo.titre }}</strong> n'a aucune inscription. Elle sera supprimée définitivement. Cette action est irréversible.
+        </p>
+      </div>
+      @if (erreurAction(); as m) {
+        <div class="alerte alerte-erreur" role="alert"><lucide-icon [img]="icones.CircleAlert" [size]="18" /> {{ m }}</div>
+      }
+      <div class="boutons">
+        <button type="button" class="btn btn-fantome" (click)="fermer()" [disabled]="actionEnCours()">Annuler</button>
+        <button type="button" class="btn btn-danger" (click)="confirmerSuppression()" [disabled]="actionEnCours()">
+          @if (actionEnCours()) { <lucide-icon class="tourne" [img]="icones.LoaderCircle" [size]="18" /> }
+          Supprimer définitivement
+        </button>
+      </div>
+    }
+  }
+</app-modale>
+
+<!-- Archivage -->
+<app-modale [ouverte]="!!fenArchivage()" titre="Archiver cette formation ?" (fermer)="fermer()">
+  @if (fenArchivage(); as fen) {
+    <div class="confirmation">
+      <span class="icone-danger" aria-hidden="true"><lucide-icon [img]="icones.Archive" [size]="24" /></span>
+      <p class="texte-fenetre">
+        <strong>{{ fen.formation.titre }}</strong> disparaîtra du catalogue et n'acceptera plus de nouvelles inscriptions.
+        Les {{ fen.formation.nbInscrits }} inscription{{ fen.formation.nbInscrits > 1 ? 's' : '' }} active{{ fen.formation.nbInscrits > 1 ? 's' : '' }}
+        et les notes sont conservées. Vous pourrez la remettre au catalogue plus tard.
+      </p>
+    </div>
+    @if (erreurAction(); as m) {
+      <div class="alerte alerte-erreur" role="alert"><lucide-icon [img]="icones.CircleAlert" [size]="18" /> {{ m }}</div>
+    }
+    <div class="boutons">
+      <button type="button" class="btn btn-fantome" (click)="fermer()" [disabled]="actionEnCours()">Annuler</button>
+      <button type="button" class="btn btn-primaire" (click)="confirmerArchivage(fen.formation)" [disabled]="actionEnCours()">
+        @if (actionEnCours()) { <lucide-icon class="tourne" [img]="icones.LoaderCircle" [size]="18" /> }
+        Archiver
+      </button>
+    </div>
+  }
+</app-modale>

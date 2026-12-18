@@ -1,0 +1,23 @@
+/* Compléments propres à la fiche d'une formation (le reste vient de ../fiche.scss). */
+.faits {
+  display: flex; flex-wrap: wrap; gap: .5rem 1.25rem;
+  margin: 1rem 0 0; padding: 0; list-style: none; font-size: .9rem; color: var(--texte-doux);
+}
+.faits li { display: inline-flex; align-items: center; gap: .4rem; }
+.faits lucide-icon { color: var(--violet-500); }
+
+.chiffre .jauge { margin-top: .5rem; flex: none; }
+
+.deux-cartes { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1.25rem; }
+.bloc-texte { padding: 1.25rem 1.5rem; }
+.description { margin: 0; color: var(--texte-doux); white-space: pre-line; }
+
+.ordre {
+  display: inline-grid; place-items: center; width: 1.4rem; height: 1.4rem; margin-right: .35rem;
+  border-radius: 50%; font-size: .75rem; font-weight: 700; background: var(--violet-100); color: var(--violet-700);
+}
+.compte-titre { margin-left: .5rem; font: 600 .85rem var(--police-texte); color: var(--texte-pale); }
+
+@media (max-width: 860px) {
+  .deux-cartes { grid-template-columns: minmax(0, 1fr); }
+}

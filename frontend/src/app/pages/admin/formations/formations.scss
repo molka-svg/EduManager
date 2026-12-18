@@ -1,0 +1,40 @@
+/* Styles propres à la liste des formations. Le reste vient de styles/_gestion.scss. */
+:host { display: block; }
+
+.tableau {
+  --colonnes: minmax(0, 2.4fr) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, .7fr) minmax(0, .9fr) auto;
+}
+
+.titre { color: inherit; text-decoration: none; }
+.titre strong { font-weight: 650; line-height: 1.3; }
+a.titre:hover strong { color: var(--violet-700); text-decoration: underline; }
+.texte-coupe { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sans-coupure { white-space: nowrap; }
+.prix { font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bloc { display: block; margin-top: .2rem; }
+
+/* Jauge de remplissage */
+.remplissage { display: flex; align-items: center; gap: .5rem; width: 100%; }
+.jauge { flex: 1; min-width: 50px; height: 8px; border-radius: 999px; background: var(--violet-100); overflow: hidden; }
+.jauge span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--violet-500), var(--violet-400)); }
+.jauge.pleine span { background: linear-gradient(90deg, var(--peche-500), var(--miel-400)); }
+
+/* Filtres avancés : prix et dates */
+.outils.avances { background: var(--fond); padding-block: .8rem; }
+.outils .filtre.large { flex-basis: 240px; }
+.champ-court { display: flex; align-items: center; gap: .45rem; font-size: .88rem; color: var(--texte-doux); font-weight: 600; }
+.champ-court .saisie input { min-height: 40px; padding: .4rem .6rem; }
+.champ-court input[type='number'] { width: 7rem; }
+
+/* Pastille d'information (non cliquable) */
+.pastille.info { cursor: default; --accent: var(--violet-200); }
+.pastille.info:hover { transform: none; border-color: var(--bordure); }
+
+@media (max-width: 1000px) {
+  .tableau { --colonnes: minmax(0, 1fr) auto; }
+  .ligne.entetes { display: none; }
+  .ligne { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: .6rem; }
+  .ligne > .titre { grid-column: 1 / -1; }
+  .ligne > .actions { grid-column: 1 / -1; justify-content: flex-start; }
+  .etiquette-mobile { display: block !important; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--texte-pale); }
+}

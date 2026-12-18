@@ -1,0 +1,232 @@
+<section class="fiche apparition">
+  <a class="retour" routerLink="/admin/formations">
+    <lucide-icon [img]="icones.ArrowLeft" [size]="16" /> Toutes les formations
+  </a>
+
+  @if (introuvable()) {
+    <div class="carte etat">
+      <lucide-icon [img]="icones.CircleAlert" [size]="32" />
+      <p>Cette formation n'existe pas, ou a été supprimée.</p>
+      <a class="btn btn-secondaire" routerLink="/admin/formations">Retour à la liste</a>
+    </div>
+  } @else if (erreur(); as message) {
+    <div class="carte etat">
+      <lucide-icon [img]="icones.CircleAlert" [size]="32" />
+      <p>{{ message }}</p>
+      <button type="button" class="btn btn-secondaire" (click)="charger()">
+        <lucide-icon [img]="icones.RefreshCw" [size]="16" /> Réessayer
+      </button>
+    </div>
+  } @else if (fiche(); as fi) {
+    @let fo = fi.formation;
+
+    <header class="carte identite-fiche">
+      <div class="infos">
+        <p class="surtitre">Fiche formation</p>
+        <h1>{{ fo.titre }}</h1>
+        <div class="etiquettes">
+          <span class="badge peche">{{ fo.categorie }}</span>
+          <span class="badge" [class.vert]="fo.statut === 'OUVERTE'" [class.peche]="fo.statut === 'COMPLETE'"
+                [class.gris]="fo.statut === 'ARCHIVEE'">{{ libelleStatut[fo.statut] }}</span>
+          @if (fo.commencee) { <span class="detail-fiche">Formation commencée : inscriptions closes</span> }
+        </div>
+        <ul class="faits" role="list">
+          <li><lucide-icon [img]="icones.CalendarDays" [size]="16" /> Du {{ fo.dateDebut | date: 'd MMMM y' }} au {{ fo.dateFin | date: 'd MMMM y' }}</li>
+          <li><lucide-icon [img]="icones.Clock" [size]="16" /> {{ fo.duree }} heures</li>
+          <li><lucide-icon [img]="icones.Euro" [size]="16" /> {{ fo.prix | number: '1.0-2' }} €</li>
+          <li>
+            <lucide-icon [img]="icones.Presentation" [size]="16" />
+            @if (fi.formateur; as r) {
+              <a [routerLink]="['/admin/formateurs', r.id]">{{ r.prenom }} {{ r.nom }}</a>
+              <span class="detail-fiche">· {{ r.specialite }}{{ r.statut === 'INACTIF' ? ' · inactif' : '' }}</span>
+            } @else {
+              <span class="detail-fiche">Aucun formateur</span>
+            }
+          </li>
+        </ul>
+      </div>
+      <div class="boutons-fiche">
+        <button type="button" class="btn btn-secondaire" (click)="ouvrir('modification')">
+          <lucide-icon [img]="icones.Pencil" [size]="16" /> Modifier
+        </button>
+        @if (fo.statut === 'ARCHIVEE') {
+          <button type="button" class="btn btn-secondaire" (click)="desarchiver()" [disabled]="actionEnCours()">
+            <lucide-icon [img]="icones.ArchiveRestore" [size]="16" /> Remettre au catalogue
+          </button>
+        } @else {
+          <button type="button" class="btn btn-fantome" (click)="ouvrir('archivage')">
+            <lucide-icon [img]="icones.Archive" [size]="16" /> Archiver
+          </button>
+        }
+        <button type="button" class="btn btn-fantome danger" (click)="ouvrir('suppression')">
+          <lucide-icon [img]="icones.Trash2" [size]="16" /> Supprimer
+        </button>
+      </div>
+    </header>
+
+    <div class="chiffres">
+      <div class="carte chiffre">
+        <span class="valeur">{{ fo.nbInscrits }}<small>/ {{ fo.capaciteMax }}</small></span>
+        <span class="libelle">Inscrits actifs</span>
+        <div class="jauge" [class.pleine]="fo.nbInscrits >= fo.capaciteMax" aria-hidden="true">
+          <span [style.width.%]="taux(fo)"></span>
+        </div>
+      </div>
+      <div class="carte chiffre">
+        <span class="valeur">{{ fo.placesRestantes }}</span>
+        <span class="libelle">Place{{ fo.placesRestantes > 1 ? 's' : '' }} restante{{ fo.placesRestantes > 1 ? 's' : '' }}</span>
+      </div>
+      <div class="carte chiffre" [class.valide]="fi.moyenne !== null && fi.moyenne >= 10" [class.non-valide]="fi.moyenne !== null && fi.moyenne < 10">
+        <span class="valeur">{{ fi.moyenne === null ? '—' : (fi.moyenne | number: '1.2-2') }}<small>/ 20</small></span>
+        <span class="libelle">Moyenne de la formation · {{ fi.nbNotes }} étudiant{{ fi.nbNotes > 1 ? 's' : '' }} noté{{ fi.nbNotes > 1 ? 's' : '' }}</span>
+      </div>
+    </div>
+
+    <div class="deux-cartes">
+      <section class="carte bloc-texte" aria-labelledby="titre-description">
+        <h2 id="titre-description">Description</h2>
+        <p class="description">{{ fi.description }}</p>
+      </section>
+
+      <section class="carte liste-fiche" aria-labelledby="titre-etapes">
+        <h2 id="titre-etapes">Étapes d'évaluation</h2>
+        <table>
+          <thead><tr><th scope="col">Étape</th><th scope="col" class="nombre">Coef.</th><th scope="col" class="nombre">Poids</th></tr></thead>
+          <tbody>
+            @for (e of fi.etapes; track e.code) {
+              <tr>
+                <td><span class="ordre">{{ e.ordre }}</span> {{ e.libelle }}</td>
+                <td class="nombre">{{ e.coefficient }}</td>
+                <td class="nombre">{{ poids(e.coefficient) }} %</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <section class="carte liste-fiche" aria-labelledby="titre-inscrits">
+      <h2 id="titre-inscrits">
+        Étudiants inscrits
+        <span class="compte-titre">{{ actifs().length }} actif{{ actifs().length > 1 ? 's' : '' }}@if (annules().length) {, {{ annules().length }} annulé{{ annules().length > 1 ? 's' : '' }}}</span>
+      </h2>
+      @if (fi.inscrits.length === 0) {
+        <div class="etat petit">
+          <lucide-icon [img]="icones.Users" [size]="28" />
+          <p>Aucun étudiant n'est encore inscrit.</p>
+        </div>
+      } @else {
+        <div class="table-defilante">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Étudiant</th><th scope="col">Niveau</th><th scope="col">Inscription</th>
+                <th scope="col">Statut</th><th scope="col" class="nombre">Moyenne</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (i of fi.inscrits; track i.inscriptionId) {
+                <tr [class.annulee]="i.statut === 'ANNULEE'">
+                  <td>
+                    <a [routerLink]="['/admin/etudiants', i.etudiantId]"><strong>{{ i.prenom }} {{ i.nom }}</strong></a>
+                    <span class="sous">{{ i.email }}</span>
+                  </td>
+                  <td>{{ i.niveau ?? '—' }}</td>
+                  <td class="sans-coupure">{{ i.dateInscription | date: 'd MMM y' }}</td>
+                  <td>
+                    <span class="badge" [class.vert]="i.statut === 'ACTIVE'" [class.gris]="i.statut === 'ANNULEE'">
+                      {{ i.statut === 'ACTIVE' ? 'Active' : 'Annulée' }}
+                    </span>
+                  </td>
+                  <td class="nombre">
+                    @if (i.moyenne === null) { <span class="sous">—</span> }
+                    @else { <strong [class.rouge]="i.moyenne < 10">{{ i.moyenne | number: '1.2-2' }}</strong> }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <!-- Modification -->
+    <app-modale [ouverte]="fenetre() === 'modification'" [large]="true" titre="Modifier la formation" (fermer)="fermer()">
+      @if (fenetre() === 'modification') {
+        <app-formulaire-formation [formationId]="fo.id" (enregistre)="apresModification($event)" (annule)="fermer()" />
+      }
+    </app-modale>
+
+    <!-- Archivage -->
+    <app-modale [ouverte]="fenetre() === 'archivage'" titre="Archiver cette formation ?" (fermer)="fermer()">
+      @if (fenetre() === 'archivage') {
+        <div class="confirmation">
+          <span class="icone-danger" aria-hidden="true"><lucide-icon [img]="icones.Archive" [size]="24" /></span>
+          <p class="texte-fenetre">
+            <strong>{{ fo.titre }}</strong> disparaîtra du catalogue et n'acceptera plus de nouvelles inscriptions.
+            Les inscriptions et les notes sont conservées.
+          </p>
+        </div>
+        @if (erreurAction(); as m) {
+          <div class="alerte alerte-erreur" role="alert"><lucide-icon [img]="icones.CircleAlert" [size]="18" /> {{ m }}</div>
+        }
+        <div class="boutons">
+          <button type="button" class="btn btn-fantome" (click)="fermer()" [disabled]="actionEnCours()">Annuler</button>
+          <button type="button" class="btn btn-primaire" (click)="archiver()" [disabled]="actionEnCours()">
+            @if (actionEnCours()) { <lucide-icon class="tourne" [img]="icones.LoaderCircle" [size]="18" /> }
+            Archiver
+          </button>
+        </div>
+      }
+    </app-modale>
+
+    <!-- Suppression contrôlée (BF-33, RG-09) -->
+    <app-modale [ouverte]="fenetre() === 'suppression'" (fermer)="fermer()"
+                [titre]="fi.inscrits.length > 0 ? 'Suppression impossible' : 'Supprimer cette formation ?'">
+      @if (fenetre() === 'suppression') {
+        @if (fi.inscrits.length > 0) {
+          <div class="confirmation">
+            <span class="icone-danger" aria-hidden="true"><lucide-icon [img]="icones.CircleAlert" [size]="24" /></span>
+            <p class="texte-fenetre">
+              <strong>{{ fo.titre }}</strong> a <strong>{{ fi.inscrits.length }} inscription{{ fi.inscrits.length > 1 ? 's' : '' }}</strong> :
+              la supprimer effacerait l'historique et les notes.
+              @if (fo.statut !== 'ARCHIVEE') { Archivez-la plutôt : elle disparaît du catalogue, mais tout est conservé. }
+              @else { Elle est déjà archivée. }
+            </p>
+          </div>
+          @if (erreurAction(); as m) {
+            <div class="alerte alerte-erreur" role="alert"><lucide-icon [img]="icones.CircleAlert" [size]="18" /> {{ m }}</div>
+          }
+          <div class="boutons">
+            <button type="button" class="btn btn-fantome" (click)="fermer()" [disabled]="actionEnCours()">Fermer</button>
+            @if (fo.statut !== 'ARCHIVEE') {
+              <button type="button" class="btn btn-primaire" (click)="archiver()" [disabled]="actionEnCours()">
+                @if (actionEnCours()) { <lucide-icon class="tourne" [img]="icones.LoaderCircle" [size]="18" /> }
+                Archiver la formation
+              </button>
+            }
+          </div>
+        } @else {
+          <div class="confirmation">
+            <span class="icone-danger" aria-hidden="true"><lucide-icon [img]="icones.Trash2" [size]="24" /></span>
+            <p class="texte-fenetre">
+              <strong>{{ fo.titre }}</strong> sera supprimée définitivement. Cette action est irréversible.
+            </p>
+          </div>
+          @if (erreurAction(); as m) {
+            <div class="alerte alerte-erreur" role="alert"><lucide-icon [img]="icones.CircleAlert" [size]="18" /> {{ m }}</div>
+          }
+          <div class="boutons">
+            <button type="button" class="btn btn-fantome" (click)="fermer()" [disabled]="actionEnCours()">Annuler</button>
+            <button type="button" class="btn btn-danger" (click)="supprimer()" [disabled]="actionEnCours()">
+              @if (actionEnCours()) { <lucide-icon class="tourne" [img]="icones.LoaderCircle" [size]="18" /> }
+              Supprimer définitivement
+            </button>
+          </div>
+        }
+      }
+    </app-modale>
+  } @else {
+    <div class="carte squelette-fiche" aria-busy="true" aria-label="Chargement de la fiche"></div>
+  }
+</section>

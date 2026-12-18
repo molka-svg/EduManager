@@ -1,0 +1,171 @@
+@if (chargement()) {
+  <div class="chargement" aria-busy="true">
+    <lucide-icon class="tourne" [img]="icones.LoaderCircle" [size]="22" /> Chargement de la formation…
+  </div>
+} @else {
+<form [formGroup]="formulaire" (ngSubmit)="envoyer()" novalidate>
+  @if (erreur(); as message) {
+    <div class="alerte alerte-erreur" role="alert">
+      <lucide-icon [img]="icones.CircleAlert" [size]="18" /> {{ message }}
+    </div>
+  }
+
+  <!-- Présentation -->
+  <div class="champ">
+    <label for="fo-titre">Titre</label>
+    <div class="saisie" [class.invalide]="erreurDe('titre')">
+      <input id="fo-titre" formControlName="titre" autocomplete="off" placeholder="Ex. : Développement web avec Angular"
+             [attr.aria-invalid]="!!erreurDe('titre')" />
+    </div>
+    @if (erreurDe('titre'); as m) { <span class="message-champ" role="alert">{{ m }}</span> }
+  </div>
+
+  <div class="champ">
+    <label for="fo-description">Description</label>
+    <div class="saisie" [class.invalide]="erreurDe('description')">
+      <textarea id="fo-description" formControlName="description" rows="3"
+                placeholder="Objectifs, public visé, prérequis…" [attr.aria-invalid]="!!erreurDe('description')"></textarea>
+    </div>
+    @if (erreurDe('description'); as m) { <span class="message-champ" role="alert">{{ m }}</span> }
+  </div>
+
+  <div class="deux-colonnes">
+    <div class="champ">
+      <label for="fo-categorie">Catégorie</label>
+      <div class="saisie" [class.invalide]="erreurDe('categorie')">
+        <input id="fo-categorie" formControlName="categorie" list="liste-categories" autocomplete="off"
+               placeholder="Ex. : Développement" [attr.aria-invalid]="!!erreurDe('categorie')" />
+        <datalist id="liste-categories">
+          @for (c of categories(); track c) { <option [value]="c"></option> }
+        </datalist>
+      </div>
+      @if (erreurDe('categorie'); as m) { <span class="message-champ" role="alert">{{ m }}</span> }
+    </div>
+    <div class="champ">
+      <label for="fo-formateur">Formateur responsable</label>
+      <div class="saisie" [class.invalide]="erreurDe('formateurId')">
+        <select id="fo-formateur" formControlName="formateurId" [attr.aria-invalid]="!!erreurDe('formateurId')">
+          <option value="" disabled>Choisir un formateur…</option>
+          @for (f of formateurs(); track f.id) {
+            <option [value]="f.id">{{ f.prenom }} {{ f.nom }} · {{ f.specialite }}</option>
+          }
+        </select>
+      </div>
+      @if (erreurDe('formateurId'); as m) { <span class="message-champ" role="alert">{{ m }}</span> }
+    </div>
+  </div>
+
+  <!-- Chiffres -->
+  <div class="trois-colonnes">
+    <div class="champ">
+      <label for="fo-prix">Prix (€)</label>
+      <div class="saisie" [class.invalide]="erreurDe('prix')">
+        <input id="fo-prix" type="number" min="0" step="10" formControlName="prix" inputmode="decimal"
+               [attr.aria-invalid]="!!erreurDe('prix')" />
+      </div>
+      @if (erreurDe('prix'); as m) { <span class="message-champ" role="alert">{{ m }}</span> }
+    </div>
+    <div class="champ">
+      <label for="fo-duree">Durée (heures)</label>
+      <div class="saisie" [class.invalide]="erreurDe('duree')">
+        <input id="fo-duree" type="number" min="1" step="1" formControlName="duree" inputmode="numeric"
+               [attr.aria-invalid]="!!erreurDe('duree')" />
+      </div>
+      @if (erreurDe('duree'); as m) { <span class="message-champ" role="alert">{{ m }}</span> }
+    </div>
+    <div class="champ">
+      <label for="fo-capacite">Capacité (places)</label>
+      <div class="saisie" [class.invalide]="erreurDe('capaciteMax')">
+        <input id="fo-capacite" type="number" [min]="inscrits() || 1" step="1" formControlName="capaciteMax"
+               inputmode="numeric" [attr.aria-invalid]="!!erreurDe('capaciteMax')" />
+      </div>
+      @if (erreurDe('capaciteMax'); as m) {
+        <span class="message-champ" role="alert">{{ m }}</span>
+      } @else if (inscrits() > 0) {
+        <span class="aide-champ">{{ inscrits() }} inscrit{{ inscrits() > 1 ? 's' : '' }} actuellement.</span>
+      }
+    </div>
+  </div>
+
+  <!-- Dates -->
+  <div class="deux-colonnes">
+    <div class="champ">
+      <label for="fo-debut">Date de début</label>
+      <div class="saisie" [class.invalide]="erreurDe('dateDebut')">
+        <input id="fo-debut" type="date" formControlName="dateDebut" [min]="creation ? aujourdhui : null"
+               [attr.aria-invalid]="!!erreurDe('dateDebut')" />
+      </div>
+      @if (erreurDe('dateDebut'); as m) { <span class="message-champ" role="alert">{{ m }}</span> }
+    </div>
+    <div class="champ">
+      <label for="fo-fin">Date de fin</label>
+      <div class="saisie" [class.invalide]="erreurDe('dateFin')">
+        <input id="fo-fin" type="date" formControlName="dateFin" [min]="formulaire.controls.dateDebut.value || null"
+               [attr.aria-invalid]="!!erreurDe('dateFin')" />
+      </div>
+      @if (erreurDe('dateFin'); as m) { <span class="message-champ" role="alert">{{ m }}</span> }
+    </div>
+  </div>
+
+  <!-- Étapes d'évaluation (BF-55) -->
+  <fieldset class="etapes sans-cadre">
+    <legend class="legende">Étapes d'évaluation</legend>
+    <p class="aide-champ">
+      L'ordre et les coefficients servent au calcul de la moyenne pondérée. Une étape déjà notée ne peut pas être retirée.
+    </p>
+    <ol class="liste-etapes" formArrayName="etapes">
+      @for (etape of etapes.controls; track etape; let i = $index, premier = $first, dernier = $last) {
+        <li class="etape" [formGroupName]="i">
+          <span class="numero" aria-hidden="true">{{ i + 1 }}</span>
+          <div class="saisie libelle" [class.invalide]="erreurEtape(i, 'libelle')">
+            <label class="sr-only" [for]="'etape-libelle-' + i">Libellé de l'étape {{ i + 1 }}</label>
+            <input [id]="'etape-libelle-' + i" formControlName="libelle" placeholder="Ex. : Examen final" autocomplete="off" />
+          </div>
+          <div class="saisie coefficient" [class.invalide]="erreurEtape(i, 'coefficient')">
+            <label class="sr-only" [for]="'etape-coef-' + i">Coefficient de l'étape {{ i + 1 }}</label>
+            <input [id]="'etape-coef-' + i" type="number" min="1" max="10" step="1" formControlName="coefficient"
+                   inputmode="numeric" title="Coefficient (1 à 10)" />
+          </div>
+          <span class="poids" title="Part de l'étape dans la moyenne">{{ poids(i) }} %</span>
+          <div class="outils-etape">
+            <button type="button" class="action" (click)="deplacerEtape(i, -1)" [disabled]="premier"
+                    [attr.aria-label]="'Monter l\'étape ' + (i + 1)" title="Monter">
+              <lucide-icon [img]="icones.ArrowUp" [size]="16" />
+            </button>
+            <button type="button" class="action" (click)="deplacerEtape(i, 1)" [disabled]="dernier"
+                    [attr.aria-label]="'Descendre l\'étape ' + (i + 1)" title="Descendre">
+              <lucide-icon [img]="icones.ArrowDown" [size]="16" />
+            </button>
+            <button type="button" class="action danger" (click)="retirerEtape(i)" [disabled]="etapes.length === 1"
+                    [attr.aria-label]="'Retirer l\'étape ' + (i + 1)" title="Retirer">
+              <lucide-icon [img]="icones.Trash2" [size]="16" />
+            </button>
+          </div>
+          @if (erreurEtape(i, 'libelle') || erreurEtape(i, 'coefficient'); as m) {
+            <span class="message-champ erreur-etape" role="alert">{{ m }}</span>
+          }
+        </li>
+      }
+    </ol>
+    <div class="pied-etapes">
+      <button type="button" class="btn btn-fantome" (click)="ajouterEtape()" [disabled]="etapes.length >= maxEtapes">
+        <lucide-icon [img]="icones.Plus" [size]="16" /> Ajouter une étape
+      </button>
+      <span class="aide-champ">Total des coefficients : <strong>{{ totalCoefficients() | number }}</strong></span>
+    </div>
+  </fieldset>
+
+  <p class="aide-champ statut-auto">
+    Le statut est calculé automatiquement : « Ouverte » tant qu'il reste des places, « Complète » sinon.
+    L'archivage se fait depuis la liste ou la fiche.
+  </p>
+
+  <div class="boutons">
+    <button type="button" class="btn btn-fantome" (click)="annule.emit()" [disabled]="envoiEnCours()">Annuler</button>
+    <button type="submit" class="btn btn-primaire" [disabled]="envoiEnCours()">
+      @if (envoiEnCours()) { <lucide-icon class="tourne" [img]="icones.LoaderCircle" [size]="18" /> }
+      {{ creation ? 'Créer la formation' : 'Enregistrer' }}
+    </button>
+  </div>
+</form>
+}

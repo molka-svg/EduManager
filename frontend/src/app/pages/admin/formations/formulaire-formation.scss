@@ -1,0 +1,36 @@
+/* Formulaire d'une formation (affiché dans une fenêtre large). */
+:host { display: block; }
+
+.chargement {
+  display: flex; align-items: center; justify-content: center; gap: .6rem;
+  padding: 2.5rem 0; color: var(--texte-doux);
+}
+
+.trois-colonnes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1rem; }
+
+/* ---------- Étapes ---------- */
+.etapes .aide-champ { margin: 0 0 .6rem; }
+.liste-etapes { display: flex; flex-direction: column; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.etape {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) 76px 48px auto; align-items: center; gap: .5rem;
+  padding: .45rem .5rem; border: 1px solid var(--bordure); border-radius: var(--rayon-m); background: var(--fond);
+}
+.etape .saisie input { min-height: 40px; padding: .45rem .7rem; }
+.numero {
+  display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  font-size: .8rem; font-weight: 700; background: var(--violet-100); color: var(--violet-700);
+}
+.poids { font-size: .8rem; font-weight: 600; color: var(--texte-doux); text-align: right; font-variant-numeric: tabular-nums; }
+.outils-etape { display: flex; gap: .1rem; }
+.outils-etape .action { width: 32px; height: 32px; }
+.erreur-etape { grid-column: 2 / -1; }
+.pied-etapes { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; margin-top: .5rem; }
+
+.statut-auto { margin: .25rem 0 1rem; }
+
+@media (max-width: 560px) {
+  .trois-colonnes { grid-template-columns: 1fr; }
+  .etape { grid-template-columns: auto minmax(0, 1fr) 64px; }
+  .poids { display: none; }
+  .outils-etape { grid-column: 2 / -1; justify-content: flex-end; }
+}

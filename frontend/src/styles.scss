@@ -168,7 +168,8 @@ lucide-icon { display: inline-flex; flex: none; }
   pointer-events: none;
 }
 .saisie input,
-.saisie select {
+.saisie select,
+.saisie textarea {
   width: 100%;
   min-height: 48px;
   padding: .7rem 1rem;
@@ -180,7 +181,8 @@ lucide-icon { display: inline-flex; flex: none; }
   transition: border-color var(--transition), box-shadow var(--transition);
 }
 .saisie > .icone-gauche + input { padding-left: 2.75rem; }
-.saisie input::placeholder { color: var(--texte-pale); font-weight: 400; }
+.saisie textarea { resize: vertical; min-height: 96px; line-height: 1.5; }
+.saisie input::placeholder, .saisie textarea::placeholder { color: var(--texte-pale); font-weight: 400; }
 .saisie select {
   appearance: none;
   padding-right: 2.5rem;
@@ -190,13 +192,13 @@ lucide-icon { display: inline-flex; flex: none; }
   background-repeat: no-repeat;
   background-position: right .9rem center;
 }
-.saisie input:hover, .saisie select:hover { border-color: var(--violet-200); }
-.saisie input:focus, .saisie select:focus {
+.saisie input:hover, .saisie select:hover, .saisie textarea:hover { border-color: var(--violet-200); }
+.saisie input:focus, .saisie select:focus, .saisie textarea:focus {
   outline: none;
   border-color: var(--violet-500);
   box-shadow: 0 0 0 4px rgba(124, 77, 219, .15);
 }
-.saisie.invalide input, .saisie.invalide select { border-color: var(--erreur-600); }
+.saisie.invalide input, .saisie.invalide select, .saisie.invalide textarea { border-color: var(--erreur-600); }
 .saisie.invalide input:focus, .saisie.invalide select:focus { box-shadow: 0 0 0 4px rgba(194, 65, 12, .12); }
 
 .saisie .bouton-oeil {
